@@ -3,115 +3,547 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>英语期末自测 · 选项随机打乱</title>
+<title>英语期末自测 · 背答案刷题</title>
 <style>
 :root{
-  --bg:#f6f4ee; --surface:#fffdf8; --ink:#22303a; --muted:#66727c;
-  --accent:#0f6e63; --accent-ink:#ffffff; --accent-soft:#e3f0ec;
-  --line:#ddd6c7; --good:#177245; --good-bg:#e6f4ea; --bad:#b42318; --bad-bg:#fdecea;
-  --mark:#f4c95d; --radius:14px;
-  --font-ui:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --ink:#000000; --muted:rgba(0,0,0,.55);
+  --accent:#1C1C1E; --accent-2:#636366; --accent-ink:#ffffff; --accent-soft:rgba(0,0,0,.07);
+  --good:#1C1C1E; --good-bg:rgba(0,0,0,.10); --bad:#000000; --bad-bg:rgba(0,0,0,.05);
+  --mark:#48484A; --radius:26px;
+  --glass:rgba(255,255,255,.52); --glass-strong:rgba(255,255,255,.68);
+  --glass-border:rgba(255,255,255,.72); --opt-bg:rgba(255,255,255,.58);
+  --shadow:0 18px 42px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.35);
+  --spring:cubic-bezier(.34,1.56,.64,1); --spring-soft:cubic-bezier(.22,1.4,.36,1);
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
   --font-en:Georgia,"Times New Roman","Songti SC",serif;
 }
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);line-height:1.6}
-.wrap{max-width:880px;margin:0 auto;padding:20px 16px 48px}
-header h1{font-size:clamp(22px,5vw,30px);margin:0 0 4px;line-height:1.3}
+body{margin:0;color:var(--ink);font-family:var(--font-ui);line-height:1.6;min-height:100vh;
+  background:
+    radial-gradient(900px 620px at 12% -12%,rgba(142,142,147,.38),transparent 62%),
+    radial-gradient(820px 560px at 98% -4%,rgba(174,174,178,.42),transparent 56%),
+    radial-gradient(760px 720px at 52% 112%,rgba(199,199,204,.50),transparent 62%),
+    radial-gradient(560px 480px at 88% 72%,rgba(209,209,214,.46),transparent 60%),
+    linear-gradient(160deg,#F2F2F7,#FFFFFF 55%,#F2F2F7);
+  background-attachment:fixed}
+.wrap{max-width:880px;margin:0 auto;padding:22px 16px 52px}
+header h1{font-size:clamp(24px,5.4vw,34px);margin:0 0 5px;line-height:1.25;letter-spacing:-.02em;font-weight:800}
 header p{margin:0;color:var(--muted);font-size:14px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
-.tabs button,.btn,select{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.bar select{border-radius:10px;max-width:100%}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+/* 分段控件（iOS 式滑动指示器） */
+.tabs{position:relative;display:flex;gap:0;margin:12px 0;padding:4px;border-radius:999px;
+  background:radial-gradient(420px 120px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.75),transparent 70%),var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid var(--glass-border);box-shadow:var(--shadow)}
+.tabs.study{margin-top:20px}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:80px;border-radius:999px;z-index:0;
+  background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.16),inset 0 1px 0 #fff;
+  transition:transform .48s var(--spring-soft),width .48s var(--spring-soft)}
+.tabs.study .seg-ind{background:linear-gradient(135deg,rgba(58,58,60,.96),rgba(28,28,30,.96));
+  box-shadow:0 8px 20px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.tabs button{position:relative;z-index:1;flex:1 1 0;font:inherit;font-size:15px;border:none;background:transparent;
+  color:var(--muted);border-radius:999px;padding:9px 8px;min-height:44px;cursor:pointer;white-space:nowrap;
+  transition:color .25s ease,transform .18s var(--spring)}
+.tabs.study button{font-size:16px;padding:11px 8px}
+.tabs button[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.tabs.study button[aria-pressed="true"]{color:#fff}
+.tabs button:active{transform:scale(.96)}
+/* 玻璃按钮与控件 */
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;border-radius:22px;
+  background:radial-gradient(520px 160px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.7),transparent 70%),var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid var(--glass-border);box-shadow:var(--shadow)}
+.btn,select{font:inherit;font-size:15px;color:var(--ink);border-radius:999px;padding:9px 17px;min-height:44px;cursor:pointer;
+  background:radial-gradient(240px 90px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.85),transparent 70%),var(--glass-strong);
+  -webkit-backdrop-filter:blur(18px) saturate(185%);backdrop-filter:blur(18px) saturate(185%);
+  border:1px solid var(--glass-border);
+  box-shadow:0 6px 18px rgba(0,0,0,.11),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .2s var(--spring),box-shadow .25s ease}
+.btn:hover,select:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.95)}
+.btn.primary{background:linear-gradient(135deg,rgba(58,58,60,.97),rgba(28,28,30,.97));border-color:rgba(255,255,255,.55);
+  color:var(--accent-ink);font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn.weak-on{background:linear-gradient(135deg,rgba(229,229,234,.97),rgba(209,209,214,.97));border-color:rgba(255,255,255,.6);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 .status{margin-left:auto;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.progress{height:8px;background:var(--accent-soft);border-radius:99px;overflow:hidden;margin-bottom:14px}
-.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease-out}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.progress{height:10px;border-radius:99px;overflow:hidden;margin-bottom:14px;
+  background:rgba(255,255,255,.42);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.14)}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent));
+  box-shadow:0 0 12px rgba(0,0,0,.35);transition:width .5s var(--spring-soft)}
+/* 玻璃卡片 */
+.card{border-radius:var(--radius);padding:20px;margin-bottom:14px;
+  background:radial-gradient(640px 300px at var(--mx,50%) var(--my,-10%),rgba(255,255,255,.8),transparent 72%),
+    linear-gradient(155deg,var(--glass-strong),var(--glass));
+  -webkit-backdrop-filter:blur(28px) saturate(195%) brightness(1.05);
+  backdrop-filter:blur(28px) saturate(195%) brightness(1.05);
+  border:1px solid var(--glass-border);box-shadow:var(--shadow)}
 details.card{padding:0;overflow:hidden}
-details.card summary{cursor:pointer;padding:12px 18px;font-weight:700;list-style:none}
+details.card summary{cursor:pointer;padding:14px 20px;font-weight:700;list-style:none}
 details.card summary::-webkit-details-marker{display:none}
 details.card summary::after{content:"收起 ▴";float:right;color:var(--muted);font-weight:400;font-size:13px}
 details.card:not([open]) summary::after{content:"展开 ▾"}
-.passage{padding:2px 18px 16px;max-height:46vh;overflow:auto;font-family:var(--font-en);font-size:17px;line-height:1.78}
+.passage{padding:2px 20px 18px;max-height:46vh;overflow:auto;font-family:var(--font-en);font-size:17px;line-height:1.78}
+.passage.tall{max-height:none;overflow:visible;padding:0}
 .passage h2{font-size:20px;line-height:1.4;margin:6px 0 10px}
 .passage p{margin:0 0 10px}
 .passage .subhead{font-family:var(--font-ui);font-weight:700;font-size:15px;margin:14px 0 6px}
 .passage .listline{margin:0 0 4px 18px}
 .blank{display:inline-block;min-width:64px;text-align:center;border-bottom:2px solid var(--muted);padding:0 4px;font-weight:700;white-space:nowrap}
 .blank sup{color:var(--muted);font-weight:400;margin-right:2px}
-.blank.current{background:var(--mark);border-radius:4px;border-bottom-color:var(--ink)}
+.blank.current{background:rgba(0,0,0,.13);border-radius:6px;border-bottom-color:var(--ink)}
 .blank.done{color:var(--accent);border-bottom-color:var(--accent)}
+.filled{background:var(--good-bg);color:var(--good);font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.filled sup{font-weight:400;margin-right:2px}
 .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
 .stem{font-family:var(--font-en);font-size:19px;line-height:1.65;margin-bottom:14px}
+.seq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:3px;border-radius:16px;padding:9px 15px;margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  background:var(--accent-soft);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.seq .seq-label{font-family:var(--font-ui);font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.seq .cur{background:#1C1C1E;color:#fff;border-radius:6px;padding:0 5px;box-shadow:0 3px 9px rgba(0,0,0,.35)}
 .opts{display:grid;gap:10px}
 .opts.words{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:16px;line-height:1.55;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;color:var(--ink)}
-.opt:hover:not(:disabled){border-color:var(--accent)}
-.opt .letter{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:14px}
-.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);
+  border-radius:19px;padding:13px 15px;min-height:50px;cursor:pointer;
+  background:radial-gradient(320px 110px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.85),transparent 72%),var(--opt-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(185%);backdrop-filter:blur(18px) saturate(185%);
+  border:1px solid var(--glass-border);
+  box-shadow:0 7px 19px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .2s var(--spring),box-shadow .25s ease,background .25s ease}
+.opt:hover:not(:disabled){transform:translateY(-1.5px) scale(1.005)}
+.opt:active:not(:disabled){transform:scale(.975)}
+.opt .letter{flex:0 0 auto;width:27px;height:27px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.opt.right{border-color:rgba(0,0,0,.60);background:linear-gradient(145deg,rgba(0,0,0,.15),rgba(0,0,0,.07));font-weight:700;
+  box-shadow:0 10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.9)}
 .opt.right .letter{background:var(--good);color:#fff}
-.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
-.opt.wrong .letter{background:var(--bad);color:#fff}
+.opt.wrong{border-color:rgba(0,0,0,.45);border-style:dashed;background:linear-gradient(145deg,rgba(0,0,0,.06),rgba(0,0,0,.03))}
+.opt.wrong .letter{background:#8E8E93;color:#fff}
+.opt.dim{opacity:.55}
 .opt:disabled{cursor:default;opacity:.55}
 .opt.right:disabled,.opt.wrong:disabled{opacity:1}
 .opt .used{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.answer-line{margin-top:14px;font-size:17px;border-radius:17px;padding:13px 17px;
+  background:linear-gradient(145deg,rgba(0,0,0,.13),rgba(0,0,0,.06));
+  border:1px solid rgba(0,0,0,.40);box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.answer-line b{color:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--good-bg);color:var(--good);font-weight:700;border-radius:999px;padding:6px 13px;font-size:15px;
+  border:1px solid rgba(0,0,0,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chip .orig{font-weight:400;color:var(--muted);font-size:13px}
 .feedback{margin-top:14px;font-size:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .feedback .ok{color:var(--good);font-weight:700}
 .feedback .bad{color:var(--bad);font-weight:700}
 .zh{font-size:17px;line-height:1.85}
-textarea{width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.7;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
-.ref{font-family:var(--font-en);font-size:17px;line-height:1.78;background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin-top:12px}
+textarea{width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.7;padding:14px;border-radius:19px;color:var(--ink);resize:vertical;
+  background:var(--opt-bg);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.09)}
+.ref{font-family:var(--font-en);font-size:17px;line-height:1.78;border-radius:19px;padding:15px 17px;margin-top:12px;
+  background:var(--accent-soft);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.row.nav{padding-top:4px}
+.row.nav .btn{flex:1 1 auto}
 .hint{color:var(--muted);font-size:13px}
-.score-big{font-size:26px;font-weight:800;margin:4px 0 8px}
+.score-big{font-size:28px;font-weight:800;margin:4px 0 8px;letter-spacing:-.01em}
 .wronglist{margin:10px 0;padding-left:20px;line-height:1.9}
 .wronglist .ans{color:var(--good);font-weight:700}
+.sheet h3{margin:18px 0 6px;font-size:16px}
+.sheet h3 .seq-inline{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px;color:var(--accent)}
+.sheet .sheet-row{display:block;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);
+  border-radius:16px;padding:10px 14px;margin:6px 0;cursor:pointer;
+  background:var(--opt-bg);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  box-shadow:0 5px 15px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.85);
+  transition:transform .2s var(--spring)}
+.sheet .sheet-row:hover{transform:translateY(-1px)}
+.sheet .sheet-row:active{transform:scale(.985)}
+.sheet .sheet-row b{color:var(--good)}
+.weak-badge{background:#E5E5EA;border:1px solid rgba(0,0,0,.25);border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:8px;color:#000000}
 footer{color:var(--muted);font-size:13px;margin-top:20px;line-height:1.8}
+label.check{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}
+label.check input{width:19px;height:19px;accent-color:var(--accent)}
+[hidden]{display:none!important}
 @media (max-width:560px){
-  .wrap{padding:14px 10px 40px}
-  .card{padding:14px}
-  .passage{padding:2px 14px 14px;max-height:34vh;font-size:16px}
-  .tabs button{padding:8px 11px;font-size:14px}
+  .wrap{padding:16px 10px 44px}
+  .card{padding:16px;border-radius:23px}
+  .passage{padding:2px 16px 16px;max-height:34vh;font-size:16px}
+  .passage.tall{padding:0;max-height:none}
   .status{margin-left:0;width:100%}
   .opts.words{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .tabs button{font-size:14px;padding:8px 4px}
+  .tabs.study button{font-size:15px;padding:10px 4px}
 }
-@media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#FFFFFF;--muted:rgba(255,255,255,.60);--accent:#F2F2F7;--accent-2:#AEAEB2;--accent-ink:#000000;--accent-soft:rgba(255,255,255,.13);--good:#FFFFFF;--good-bg:rgba(255,255,255,.17);--bad:#FFFFFF;--bad-bg:rgba(255,255,255,.08);--mark:#AEAEB2;
+    --glass:rgba(28,28,28,.56);--glass-strong:rgba(44,44,44,.70);
+    --glass-border:rgba(255,255,255,.24);--opt-bg:rgba(44,44,44,.62);
+    --shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.10)}
+  body{background:
+    radial-gradient(900px 620px at 12% -12%,rgba(99,99,102,.52),transparent 62%),
+    radial-gradient(820px 560px at 98% -4%,rgba(72,72,74,.55),transparent 56%),
+    radial-gradient(760px 720px at 52% 112%,rgba(58,58,60,.60),transparent 62%),
+    linear-gradient(160deg,#000000,#1C1C1C 55%,#000000)}
+  .seg-ind{background:rgba(255,255,255,.92)}
+  .tabs.study .seg-ind,.btn.primary{background:linear-gradient(135deg,rgba(242,242,242,.97),rgba(209,209,209,.97))}
+  .tabs button[aria-pressed="true"]{color:#000000}
+  .tabs.study button[aria-pressed="true"]{color:#fff}
+  .opt.right{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.12))}
+  .opt.wrong{background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.04))}
+  .answer-line{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.10))}
+  .seq .cur{background:#F2F2F7;color:#000}
+  .weak-badge{background:#3A3A3C;color:#fff;border-color:rgba(255,255,255,.35)}
+  .opt.right .letter{background:#F2F2F7;color:#000}
+  .tabs.study button[aria-pressed="true"]{color:#000}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.tabs,.bar,.btn,select,.opt,.sheet .sheet-row{background:rgba(255,255,255,.94)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .card,.tabs,.bar,.btn,select,.opt,.sheet .sheet-row,textarea{
+    background:rgba(255,255,255,.96);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .progress i,.seg-ind,.btn,.opt,.tabs button,.sheet .sheet-row{transition:none}
+}
+
+/* ===== Liquid Glass v2：真半透明材质 + 浮动工具栏 + 弹簧交互（纯灰阶） ===== */
+body{
+  background:
+    radial-gradient(720px 520px at 8% -6%,rgba(142,142,147,.55),transparent 64%),
+    radial-gradient(640px 480px at 104% 12%,rgba(174,174,178,.60),transparent 60%),
+    radial-gradient(760px 640px at 50% 116%,rgba(142,142,147,.48),transparent 64%),
+    linear-gradient(165deg,#E5E5EA,#F2F2F7 48%,#D1D1D6);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";position:fixed;inset:-12% -6%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(340px 340px at 18% 22%,rgba(99,99,102,.42),transparent 68%),
+    radial-gradient(300px 300px at 86% 38%,rgba(255,255,255,.85),transparent 66%),
+    radial-gradient(380px 380px at 72% 84%,rgba(142,142,147,.40),transparent 68%),
+    radial-gradient(260px 260px at 8% 78%,rgba(255,255,255,.70),transparent 66%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.10) 0 2px,transparent 2px 34px);
+  transform:translateY(var(--py,0px));
+  will-change:transform;
+}
+.wrap{position:relative;z-index:1;padding-bottom:128px}
+h1{letter-spacing:-.02em;font-weight:800}
+.glass,.card,.panel,.tabs,.stats,.passage-box,.feedback,.sheet-row,.answer-line,.seq,.bar{
+  background:linear-gradient(145deg,rgba(255,255,255,.54),rgba(255,255,255,.26));
+  -webkit-backdrop-filter:blur(24px) saturate(1.25) brightness(1.05);
+  backdrop-filter:blur(24px) saturate(1.25) brightness(1.05);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(255,255,255,.38),
+    inset 1px 0 0 rgba(255,255,255,.45),
+    inset -1px 0 0 rgba(255,255,255,.30),
+    0 18px 40px rgba(0,0,0,.13);
+}
+.card{border-radius:30px}
+.panel,.passage-box{border-radius:24px}
+.tabs{border-radius:999px;padding:5px;position:relative}
+.tabs.study{position:sticky;top:12px;z-index:45}
+.seg-ind{
+  border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.20);
+  transition:transform .55s cubic-bezier(.34,1.45,.64,1),width .55s cubic-bezier(.34,1.45,.64,1),scale .28s ease;
+}
+.seg-ind.moving{scale:1.07 .92}
+.tabs button{border-radius:999px;transition:color .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tabs button:active{transform:scale(.96)}
+.btn,.opt,.chip,select,textarea{
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(255,255,255,.30));
+  -webkit-backdrop-filter:blur(20px) saturate(1.2) brightness(1.05);
+  backdrop-filter:blur(20px) saturate(1.2) brightness(1.05);
+  border:1px solid rgba(255,255,255,.80);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.10);
+  transition:transform .38s cubic-bezier(.34,1.56,.64,1),background .25s ease,box-shadow .25s ease;
+}
+.btn{border-radius:999px}
+.btn:active,.opt:active{transform:scale(.962)}
+.btn.primary{
+  background:linear-gradient(145deg,rgba(72,72,74,.96),rgba(28,28,28,.97));
+  border-color:rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.30);
+}
+.opt{border-radius:22px}
+.opt.right{
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(0,0,0,.14));
+  border-color:rgba(0,0,0,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 26px rgba(0,0,0,.20);
+}
+.opt .letter{
+  background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(229,229,234,.65));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.12);
+}
+.opt.right .letter{background:linear-gradient(145deg,#48484A,#1C1C1C);color:#fff;border-color:rgba(255,255,255,.4)}
+/* 浮动玻璃工具栏：iOS 那种悬在内容上方的胶囊 */
+.nav-row{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  width:min(680px,calc(100% - 22px));z-index:60;
+  display:flex;gap:6px;padding:7px;border-radius:999px;margin:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.28));
+  -webkit-backdrop-filter:blur(26px) saturate(1.3) brightness(1.06);
+  backdrop-filter:blur(26px) saturate(1.3) brightness(1.06);
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.40),0 20px 44px rgba(0,0,0,.22);
+}
+.nav-row .btn{
+  flex:1;background:transparent;border-color:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  padding:12px 6px;font-size:15px;white-space:nowrap;
+}
+.nav-row .btn.primary{
+  background:linear-gradient(145deg,rgba(72,72,74,.97),rgba(28,28,28,.98));
+  border-color:rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px rgba(0,0,0,.30);
+}
+.nav-row .btn.weak-on{background:linear-gradient(145deg,rgba(229,229,234,.95),rgba(209,209,214,.95));border-color:rgba(255,255,255,.8)}
+.feedback{position:sticky;bottom:18px;z-index:40;border-radius:24px}
+#question{touch-action:pan-y;will-change:transform}
+.progress{height:8px}
+@media (prefers-color-scheme:dark){
+  body{
+    background:
+      radial-gradient(720px 520px at 8% -6%,rgba(99,99,102,.50),transparent 64%),
+      radial-gradient(640px 480px at 104% 12%,rgba(72,72,74,.55),transparent 60%),
+      radial-gradient(760px 640px at 50% 116%,rgba(58,58,60,.55),transparent 64%),
+      linear-gradient(165deg,#1C1C1C,#000000 52%,#2C2C2C);
+    background-attachment:fixed;
+  }
+  body::before{
+    background:
+      radial-gradient(340px 340px at 18% 22%,rgba(174,174,178,.30),transparent 68%),
+      radial-gradient(300px 300px at 86% 38%,rgba(99,99,102,.42),transparent 66%),
+      radial-gradient(380px 380px at 72% 84%,rgba(142,142,147,.28),transparent 68%),
+      repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 30px);
+  }
+  .glass,.card,.panel,.tabs,.stats,.passage-box,.feedback,.sheet-row,.answer-line,.seq,.bar{
+    background:linear-gradient(145deg,rgba(72,72,74,.46),rgba(28,28,28,.34));
+    border-color:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.10),0 18px 40px rgba(0,0,0,.55);
+  }
+  .btn,.opt,.chip,select,textarea{
+    background:linear-gradient(145deg,rgba(72,72,74,.50),rgba(44,44,44,.36));
+    border-color:rgba(255,255,255,.30);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 8px 20px rgba(0,0,0,.45);
+  }
+  .btn.primary,.nav-row .btn.primary{
+    background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(209,209,209,.97));
+    color:#000;border-color:rgba(255,255,255,.6);
+    box-shadow:inset 0 1px 0 #fff,0 12px 26px rgba(0,0,0,.55);
+  }
+  .opt.right{background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12));border-color:rgba(255,255,255,.75)}
+  .opt .letter{background:linear-gradient(145deg,rgba(99,99,102,.75),rgba(58,58,60,.65));border-color:rgba(255,255,255,.30);color:#fff}
+  .opt.right .letter{background:linear-gradient(145deg,#FFFFFF,#D1D1D1);color:#000}
+  .nav-row{
+    background:linear-gradient(145deg,rgba(72,72,74,.50),rgba(28,28,28,.36));
+    border-color:rgba(255,255,255,.32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.12),0 20px 44px rgba(0,0,0,.65);
+  }
+  .nav-row .btn{background:transparent;border-color:transparent;box-shadow:none;color:#fff}
+  .nav-row .btn.weak-on{background:linear-gradient(145deg,rgba(99,99,102,.9),rgba(72,72,74,.9));color:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  .seg-ind,.btn,.opt,.tabs button{transition:none}
+}
+
+/* ===== 性能优化：真模糊只留浮动栏/吸顶分段/主卡，其余半透明渐变 ===== */
+body{background-attachment:scroll}
+body::before{will-change:auto;transform:none}
+.panel,.stats,.passage-box,.sheet-row,.answer-line,.seq,.bar,
+.btn,.opt,.chip,select,textarea{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.card,.tabs,.feedback{
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.nav-row{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.btn,.opt{transition:transform .34s cubic-bezier(.34,1.56,.64,1)}
+.opt,.chip,.sheet-row{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 12px rgba(0,0,0,.07)}
+#question.dragging .card,#question.dragging .feedback{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+@media (prefers-color-scheme:dark){
+  .opt,.chip,.sheet-row{box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 4px 12px rgba(0,0,0,.35)}
+}
+
+/* ===== 自适应：小屏 / 手机 / 平板 / 桌面 / 横屏 ===== */
+.wrap{
+  width:min(100%,880px);
+  padding-left:max(clamp(10px,3vw,28px),env(safe-area-inset-left));
+  padding-right:max(clamp(10px,3vw,28px),env(safe-area-inset-right));
+  padding-top:clamp(14px,3.5vh,30px);
+}
+header p{font-size:clamp(13px,1.6vw,15px)}
+.tabs button{font-size:clamp(13px,3.6vw,15px);padding-inline:4px}
+.tabs.study button{font-size:clamp(15px,4vw,17px)}
+.card{padding:clamp(16px,3.2vw,28px)}
+.stem{font-size:clamp(18px,2.7vw,22px)}
+.passage,.cloze-text,.zh-text,.en-text{font-size:clamp(16px,2.2vw,18px)}
+.opt{font-size:clamp(15px,2vw,17px)}
+.bar select{flex:1 1 220px;min-width:0}
+.nav-row{width:min(640px,calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+.nav-row .btn{font-size:clamp(13px,3.8vw,15px);min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 平板与桌面：放宽版心，选项双列 */
+@media (min-width:720px){
+  .wrap{width:min(100%,960px)}
+  .opts{grid-template-columns:1fr 1fr}
+  .opts.words{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  .chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sheet-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sheet-row{margin-bottom:0}
+}
+@media (min-width:1180px){
+  .wrap{width:min(100%,1060px)}
+  header h1{font-size:38px}
+}
+/* 小屏手机 */
+@media (max-width:380px){
+  .wrap{padding-bottom:118px}
+  header h1{font-size:22px}
+  .tabs{margin:9px 0}
+  .tabs button{min-height:40px}
+  .bar{gap:6px;padding:8px}
+  .btn,select{font-size:14px;padding:8px 13px;min-height:40px}
+  .card{border-radius:24px}
+  .opts.words{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .nav-row{padding:6px;gap:4px}
+  .nav-row .btn{padding:10px 2px}
+}
+/* 横屏矮屏：压缩纵向占用 */
+@media (max-height:520px) and (orientation:landscape){
+  .wrap{padding-top:10px;padding-bottom:104px}
+  header h1{font-size:21px}
+  header p{display:none}
+  .tabs{margin:8px 0}
+  .tabs.study{margin-top:10px;top:8px}
+  .tabs button{min-height:38px;padding-block:6px}
+  .bar{padding:7px 10px;margin-bottom:8px}
+  .progress{margin-bottom:8px}
+  .nav-row{bottom:calc(8px + env(safe-area-inset-bottom))}
+  .nav-row .btn{padding:9px 4px}
+}
+
+/* ===== 手机一屏一题：紧凑布局 ===== */
+.tabs-row{display:block}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+header .status{margin-left:0;flex:none}
+@media (max-width:680px){
+  .wrap{padding-top:12px;padding-bottom:96px}
+  header h1{font-size:20px;margin:0}
+  header p{display:none}
+  header .status{font-size:13px}
+  .tabs-row{display:flex;gap:8px;align-items:stretch}
+  .tabs-row .tabs{margin:9px 0;flex:1 1 0;min-width:0}
+  .tabs-row .tabs.study{flex:0.92 1 0;top:8px}
+  .tabs-row #typeTabs{flex:1.35 1 0}
+  .tabs button{font-size:13.5px;min-height:40px;padding:7px 2px}
+  .tabs.study button{font-size:14.5px;padding:7px 2px}
+  .bar{flex-wrap:nowrap;padding:7px;gap:6px;margin-bottom:8px;border-radius:20px}
+  .bar label.hint{display:none}
+  .bar select{flex:1 1 auto;min-width:0;font-size:13.5px;padding:7px 10px;min-height:38px}
+  .bar .btn{flex:none;font-size:13.5px;padding:7px 11px;min-height:38px}
+  .bar .check{font-size:12.5px;white-space:nowrap}
+  .progress{height:6px;margin-bottom:9px}
+  details.card{margin-bottom:9px;border-radius:20px}
+  details.card summary{padding:9px 14px;font-size:15px}
+  .card{padding:14px;border-radius:24px;margin-bottom:0}
+  .qlabel{margin-bottom:7px;font-size:13px}
+  .seq{padding:7px 11px;margin-bottom:9px;font-size:15px;border-radius:14px}
+  .stem{font-size:18px;line-height:1.5;margin-bottom:10px}
+  .opts{gap:8px}
+  .opt{padding:9px 12px;font-size:15px;line-height:1.45;border-radius:17px;gap:9px}
+  .opt .letter{width:26px;height:26px;font-size:13px}
+  .answer-line{padding:9px 12px;font-size:15px;margin-top:10px;border-radius:15px;line-height:1.5}
+  .passage,.cloze-text,.zh-text,.en-text{font-size:16px;line-height:1.65}
+  .chips{gap:7px}
+  .chip{padding:7px 10px;font-size:13.5px}
+  footer{display:none}
+  .nav-row .btn{padding:10px 4px}
+}
+header{display:block}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.title-row h1{min-width:0}
+.title-row{display:block;position:relative}
+.title-row h1{padding-right:118px}
+.title-row .status{position:absolute;right:0;top:6px}
+@media (max-width:680px){
+  .hide-phone{display:none}
+  .title-row h1{padding-right:104px;font-size:19px;white-space:nowrap}
+  .title-row .status{top:3px;font-size:12.5px}
+  .answer-line{display:none}
+}
+.title-row .status{width:auto}
+
+/* ===== 手机自测模式防溢出 ===== */
+@media (max-width:680px){
+  .tabs-row .tabs.study{flex:0.85 1 0}
+  .tabs-row #typeTabs{flex:1.45 1 0}
+  body.quiz .bar{flex-wrap:wrap}
+  body.quiz .bar #unitSel{flex:1 1 150px}
+  body.quiz .bar #orderSel{flex:1 1 110px}
+  body.quiz .bar .check{flex:1 1 auto;display:flex;align-items:center;gap:6px;justify-content:center}
+  .passage{max-height:32vh;font-size:15.5px;line-height:1.68;padding:2px 14px 20px;
+    -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>英语综合能力训练 I · 期末自测</h1>
-  <p>阅读 10 篇 50 题 · 选词填空 10 套 100 空 · 汉译英 10 篇。每题选项都随机打乱，背字母没用，认内容。</p>
+  <div class="title-row"><h1>英语<span class="hide-phone">综合能力训练 I · </span>期末自测</h1><span class="status" id="status"></span></div>
+  <p>考试原题原答案：先在「背答案」里把答案记住，再到「自测刷题」里检验。阅读 50 题 · 选词 100 空 · 汉译英 10 篇。</p>
 </header>
 
-<nav class="tabs" aria-label="题型">
-  <button type="button" data-mode="reading" aria-pressed="true">阅读理解</button>
-  <button type="button" data-mode="cloze" aria-pressed="false">选词填空</button>
-  <button type="button" data-mode="translation" aria-pressed="false">汉译英</button>
-  <button type="button" data-mode="mixed" aria-pressed="false">综合随机</button>
+<div class="tabs-row">
+<nav class="tabs study" aria-label="学习方式"><span class="seg-ind" aria-hidden="true"></span>
+  <button type="button" data-study="memorize" aria-pressed="true">背答案</button>
+  <button type="button" data-study="quiz" aria-pressed="false">自测<span class="hide-phone">刷题</span></button>
 </nav>
+<nav class="tabs" aria-label="题型" id="typeTabs"><span class="seg-ind" aria-hidden="true"></span>
+  <button type="button" data-mode="reading" aria-pressed="true">阅读<span class="hide-phone">理解</span></button>
+  <button type="button" data-mode="cloze" aria-pressed="false">选词<span class="hide-phone">填空</span></button>
+  <button type="button" data-mode="translation" aria-pressed="false">汉译英</button>
+  <button type="button" data-mode="mixed" aria-pressed="false">综合<span class="hide-phone">随机</span></button>
+</nav>
+</div>
 
 <div class="bar">
   <label class="hint" for="unitSel">选篇/套</label>
   <select id="unitSel"></select>
-  <button type="button" class="btn primary" id="startBtn">开始 · 打乱选项</button>
-  <span class="status" id="status"></span>
+  <button type="button" class="btn primary" id="startBtn">开始背</button>
+  <button type="button" class="btn" id="sheetBtn">速记表</button>
+  <select id="orderSel" aria-label="选项顺序" hidden>
+    <option value="shuffle" selected>选项打乱</option>
+    <option value="original">选项原顺序</option>
+  </select>
+  <label class="check" id="fastWrap" hidden><input type="checkbox" id="fastChk" checked>自动下一题</label>
 </div>
 <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
 
 <main>
   <div id="context"></div>
-  <section class="card" id="question" aria-live="off"></section>
+  <section class="card" id="question"></section>
 </main>
 
 <footer>
-  题目与答案按你发的三份题库原文判分（选词第 4 套原题号为 26–35，页内保留原号）。<br>
-  单文件、不用联网，手机电脑双击就能打开。键盘按 A–D 或 1–4 也能选。
+  背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。标记「不熟」的会存下来，可只刷不熟。<br>
+  题目与答案按三份题库原文（选词第 4 套原题号 26–35）。单文件、不用联网，手机电脑双击就能打开。手机左右滑翻题；键盘：←/→ 翻题，空格遮住/显示，F 标记不熟；自测时按 A–D 或 1–4 选。
 </footer>
 </div>
 
@@ -120,9 +552,22 @@ footer{color:var(--muted);font-size:13px;margin-top:20px;line-height:1.8}
 const DATA = {"translation":[{"n":1,"zh":"被誉为“杂交水稻之父”的袁隆平和他的科研团队克服重重困难，研发出了一种超级杂交水稻。这项技术获得了举世公认的巨大成功。通过这项技术的应用，水稻抗旱抗病能力更强，能适应不同的气候和土壤条件，产量可提高20%-30%。超级杂交水稻营养丰富，口感更佳。目前，这项技术已经在许多国家得到广泛应用，为全球粮食安全做出了重大贡献。","en":"Yuan Longping, known as the “Father of Hybrid Rice,” and his research team overcame numerous difficulties to develop a super hybrid rice. This technology has achieved globally recognized great success. Through the application of this technology, rice has stronger drought and disease resistance, can adapt to different climatic and soil conditions, and its yield can be increased by 20% to 30%. Super hybrid rice is rich in nutrition and has a better taste. At present, this technology has been widely applied in many countries, making significant contributions to global food security."},{"n":2,"zh":"近年来，中国东北地区正在大力发展冰雪资源，例如哈尔滨利用丰富的冰雪资源，打造了独具特色的冰雪大世界，让游客在欣赏冰雪之美的同时也能体验当地独特的民俗文化。如今，曾经令人畏惧的冰天雪地正吸引着四面八方的游客，成为了备受欢迎的旅游胜地，冰雪资源也为当地的经济发展做出越来越大的贡献。","en":"In recent years, northeast China has been vigorously developing ice-snow resources. For example, Harbin has built the unique Ice and Snow World by using its rich ice-snow resources, allowing tourists to appreciate the beauty of ice and snow while experiencing the local unique folk culture. Nowadays, the once daunting ice and snow are attracting tourists from all directions, becoming a popular tourist destination. Ice-snow resources are also making greater contributions to the local economic development."},{"n":3,"zh":"近年来，中国越来越多的城市致力打造“15分钟便民生活圈”。生活在便民生活圈里的居民可以在15分钟步行范围内获得公共服务。便民生活圈配备便利店、公园、健身设施、图书馆、学校、社区食堂和诊所等。建立这样的生活圈有助于为居民提供更便捷、舒适、友好和宜人的生活环境，更好地满足多样化的城市居民需求，提高居民生活质量和幸福感。","en":"In recent years, more and more cities in China have been committed to building “15-minute convenient living circles”. Residents living in these circles can access public services within a 15-minute walking distance. Such living circles are equipped with convenience stores, parks, fitness facilities, libraries, schools, community canteens, clinics and so on. Establishing these circles helps provide residents with a more convenient, comfortable, friendly and pleasant living environment, better meet the diverse needs of urban residents, and improve their quality of life and happiness."},{"n":4,"zh":"近年来，“城市漫步（citywalk）”在中国的年轻人中悄然兴起，已成为一种旅游新潮流。与传统旅游不同，城市漫步不追求在短时间内游览尽可能多的景点，而是随意行走或按照主题路线漫步在城市的天街小巷。漫步者品尝地道小吃，欣赏特色建筑，了解当地生活方式。他们还用相机或手机记录城市的风景和人物。这种旅游方式能让城市漫步者更深入了解城市的历史与文化。","en":"In recent years, “city walks” have quietly gained popularity among young people in China, emerging as a new trend in tourism. Unlike traditional sightseeing, city walks don't aim to cram in as many attractions as possible in a short time. Instead, they involve wandering freely or following themed routes through the city's streets and alleys. Walkers savor authentic street food, admire distinctive architecture, and gain insights into local lifestyles. They also capture the city's scenery and people through cameras or smartphones. This approach allows urban explorers to delve deeper into a city's history and culture."},{"n":5,"zh":"近年来，中国政府高度重视民营经济（private economy）的发展，出台了一系列政策支持民营企业。截至2025年3月底，全国民营企业数量超过5700万家，占企业总量的92.3%。民营企业不仅数量稳步增长，质量和结构也在不断提升。民营企业的研发投入不断增加，在新一代信息技术、人工智能等领域发展迅速。民营企业核心竞争力的增强为中国经济的高质量发展提供了有力支撑。","en":"In recent years, the Chinese government has placed high importance on the development of the private economy, introducing a series of policies to support private enterprises. By the end of March 2025, the number of private enterprises nationwide exceeded 57 million, accounting for 92.3% of all enterprises. Private enterprises have not only seen steady growth in quantity but also continuous improvement in quality and structure. Their R&D investments have steadily increased, enabling rapid development in fields such as next-generation information technology and artificial intelligence. The enhanced core competitiveness of private enterprises has provided strong support for China's high-quality economic development."},{"n":6,"zh":"中国政府十分重视绿色经济的发展。通过加强森林资源保护、加大污染治理力度等一系列措施，许多地区的生态环境得到了显著改善。绿水青山（lucid waters and lush mountains）促进了当地的旅游、健康等产业的发展，创造了可观的经济效益。如今，生态环境与人类社会和谐共存的观念在中国已深入人心。绿色经济的推进不仅能为中国可持续发展做出贡献，也为全球环境保护提供了宝贵经验。","en":"The Chinese government places great emphasis on the development of a green economy. Through a series of measures, including strengthening forest conservation and intensifying pollution control efforts, the ecological environment in many regions has seen significant improvement. Lucid waters and lush mountains have spurred the growth of local industries such as tourism and wellness, generating substantial economic benefits. Today, the concept of harmonious coexistence between the ecological environment and human society has taken root in China. Advancing the green economy not only contributes to China's sustainable development but also offers valuable experience for global environmental protection."},{"n":7,"zh":"中国有句老话：“一日为师，终身为父”。在中国人的观念里，老师不仅传授知识，更教给学生做人的道理。在古代，学生初次见老师时要举行隆重的仪式，足见老师地位之高。为弘扬尊师的优良传统，中国从1985年开始将每年的9月10日定为教师节。在这一天，学生以各种方式表达对老师的敬意。尊师是中华民族的传统美德，在当今社会得到了发扬光大。","en":"There is an old Chinese saying: “One day as a teacher, a lifetime as a father.” In the minds of the Chinese people, teachers not only impart knowledge but also teach students the principles of life. In ancient times, students would hold grand ceremonies when meeting their teachers for the first time, which showed the high status of teachers. To carry forward the fine tradition of respecting teachers, China has designated September 10th as Teachers’ Day since 1985. On this day, students express their respect for teachers in various ways. Respecting teachers is a traditional virtue of the Chinese nation, which has been widely carried forward in today's society."},{"n":8,"zh":"在中国传统文化中，亲朋好友之间互赠礼物是人际交往的一种重要礼节（etiquette）。赠送礼物不仅是物质的馈赠，更是情感的表达，是维系人际关系的重要纽带。一份精心挑选、符合接受者喜好的礼物，往往能加深彼此的感情。中国人遵循“礼尚往来”（mutually exchanging courtesies）的传统，接受礼物时会表达谢意，并适时回赠礼物，以增进彼此的融洽关系。","en":"In traditional Chinese culture, exchanging gifts among relatives and friends is an important etiquette in social communication. Giving gifts is not only a material act, but also an expression of feelings. It is an important bond that helps maintain interpersonal relationships. A carefully chosen gift that suits the receiver's tastes can often deepen the relationship between the two sides. Chinese people follow the tradition of “mutually exchanging courtesies”. When receiving a gift, they usually express their thanks and give a gift in return at a proper time, so as to improve their harmonious relationship."},{"n":9,"zh":"餐桌礼仪（dining etiquette）是中华传统文化的重要组成部分，蕴含着热情有礼的待客之道。为了招待客人，主人会根据客人的口味和喜好准备丰富精致的菜肴。就餐座位的安排非常讲究，主人坐在正对大门的位置，在主人身边就座的是最重要的客人。进餐时，主人会不时地为客人添酒加菜。这种独特的餐桌礼仪已延续了数千年，对促进和谐的人际交往起到了重要作用。","en":"Dining etiquette is an important part of traditional Chinese culture, embodying the hospitality and courtesy when Chinese people treat guests. To entertain guests, the host will prepare a rich and exquisite selection of dishes according to the guests' tastes and preferences. The seating arrangement is particularly meticulous: the host sits directly facing the door, and the most honored guest sits next to the host. During the meal, the host will from time to time refill the guests' wine glasses and serve more food to them. This distinctive dining etiquette has been passed down for thousands of years and plays a significant role in fostering harmonious interpersonal relationships."},{"n":10,"zh":"中国政府十分重视环境保护。近年来，中国在减少空气、水和土壤污染上取得了显著成效。为了不断改善人们的生活环境，中国采取了一系列有效措施，包括大力发展清洁能源，改善公共交通，推广共享单车，实施垃圾分类。通过这些措施，中国的城市和农村正在绿起来、美起来。中国还积极参与国际合作，为全球环境保护做出了重要贡献。","en":"The Chinese government places great emphasis on environmental protection. In recent years, China has made remarkable progress in reducing air, water, and soil pollution. To continuously enhance people's living environment, China has implemented a series of effective measures, such as vigorously developing clean energy,improving public transportation, promoting shared cycling, and introducing garbage classification. Through these initiatives, China's cities and rural areas are becoming greener and more beautiful. Additionally, China actively participates in international cooperation, making significant contributions to global environmental protection."}],"cloze":[{"n":1,"paras":["America’s Internet is faster than ever before, but people still complain about their Internet being too slow.","New York’s Attorney General’s office @@1@@ an investigation in the fall into whether or not Verizon, Cablevision and Time Warner are delivering broadband that’s as fast as the providers @@2@@ it is. Earlier this month, the office asked for the public’s help to measure their speed results, saying consumers @@3@@ to get the speeds they were promised. “Too many of us may be paying for one thing, and getting another,” the Attorney General said.","If the investigation uncovers anything, it wouldn’t be the first time a telecom provider got into @@4@@ over the broadband speeds it promised and delivered customers. Back in June, the Federal Communications Commission fined AT&T $100 million over @@5@@ that the carrier secretly reduced wireless speeds after customers consumed a certain amount of @@6@@.","Even when they stay on the right side of the law, Internet providers arouse customers’ anger over bandwidth speed and cost. Just this week, an investigation found that media and telecom giant Comcast is the most @@7@@ provider. Over 10 months, Comcast received nearly 12,000 customer complaints, many @@8@@ to its monthly data cap and overage (超过额度的）charges.","Some Americans are getting so @@9@@ with Internet providers they’re just giving up. A recent study found that the number of Americans with high-speed Internet at home today @@10@@ fell during the last two years, and 15% of people now consider themselves to be “cord-cutters.”"],"options":{"A":"accusations","B":"actually","C":"claim","D":"communicating","E":"complain","F":"data","G":"deserved","H":"frustrated","I":"hated","J":"launched","K":"relating","L":"times","M":"trouble","N":"usually","O":"worried"},"answers":{"1":"launched","2":"claim","3":"deserved","4":"trouble","5":"accusations","6":"data","7":"hated","8":"relating","9":"frustrated","10":"actually"},"answerLetters":{"1":"J","2":"C","3":"G","4":"M","5":"A","6":"F","7":"I","8":"K","9":"H","10":"B"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":2,"paras":["As if you needed another reason to hate the gym, it now turns out that exercise can exhaust not only your muscles, but also your eyes. Fear not, however, for coffee can stimulate them again. During @@1@@ exercise, our muscles tire as they run out of fuel and build up waste products. Muscle performance can also be affected by a @@2@@ called “central fatigue,” in which an imbalance in the body’s chemical messengers prevents the central nervous system from directing muscle movements @@3@@. It was not known, however, whether central fatigue might also affect motor systems not directly @@4@@ in the exercise itself, such as those that move the eyes. To find out, researchers gave 11 volunteer cyclists a carbohydrate (碳水化合物的）@@5@@ either with a moderate dose of caffeine (咖啡因), which is known to stimulate the central nervous system, or as a placebo (安慰剂）without, during 3 hours of @@6@@. After exercising, the scientists tested the cyclists with eye-tracking cameras to see how well their brains could still @@7@@ their visual system. The team found that exercise reduced the speed of rapid eye movements by about 8%, @@8@@ their ability to capture new visual information. The caffeine, the equivalent of two strong cups of coffee, was @@9@@ to reverse this effect, with some cyclists even displaying @@10@@ eye movement speeds. So it might be a good idea to get someone else to drive you home after that marathon."],"options":{"A":"cautiously","B":"commit","C":"control","D":"cycling","E":"effectively","F":"increased","G":"involved","H":"limited","I":"phenomenon","J":"preventing","K":"sensitive","L":"slowing","M":"solution","N":"sufficient","O":"vigorous"},"answers":{"1":"vigorous","2":"phenomenon","3":"effectively","4":"involved","5":"solution","6":"cycling","7":"control","8":"preventing","9":"sufficient","10":"increased"},"answerLetters":{"1":"O","2":"I","3":"E","4":"G","5":"M","6":"D","7":"C","8":"J","9":"N","10":"F"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":3,"paras":["Technological changes brought dramatic new options to Americans living in the 1990s. During this decade new forms of entertainment, commerce, research, and communication became commonplace in the U.S. The driving force behind much of this change was a(n) @@1@@ popularly known as the Internet.","The Internet was developed during the 1970s by the Department of Defense. In the case of an attack, military advisers suggested the @@2@@ of being able to operate one computer from another terminal. In the early days, the Internet was used mainly by scientists to communicate with other scientists. The Internet @@3@@ under government control until 1984.","One early problem faced by Internet users was speed. Phone lines could only transmit information at a @@4@@ rate. The development of fiber-optic (光纤) cables allowed for billions of bits of information to be received every minute. Companies like Intel developed faster microprocessors, so personal computers could process the @@5@@ signals at a more rapid rate.","In the early 1990s, the World Wide Web was developed, in large part, for @@6@@ purposes. Corporations created home pages where they could place text and graphics to sell products. Soon airline tickets, hotel @@7@@, and even cars and homes could be purchased online. Universities @@8@@ research data on the Internet, so students could find @@9@@ information without leaving their dormitories. Companies soon discovered that work could be done at home and @@10@@ online, so a whole new class of telecommuters began to earn a living from home offices unshaven and wearing pajamas (睡衣)."],"options":{"A":"advantage","B":"commercial","C":"conservation","D":"equipped","E":"incoming","F":"innovation","G":"limited","H":"local","I":"maintained","J":"occupations","K":"posted","L":"remained","M":"reservations","N":"submitted","O":"valuable"},"answers":{"1":"innovation","2":"advantage","3":"remained","4":"limited","5":"incoming","6":"commercial","7":"reservations","8":"posted","9":"valuable","10":"submitted"},"answerLetters":{"1":"F","2":"A","3":"L","4":"G","5":"E","6":"B","7":"M","8":"K","9":"O","10":"N"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":4,"paras":["A rat or pigeon might not be the obvious choice to tend to someone who is sick, but these creatures have some @@1@@ skills that could help the treatment of human diseases.","Pigeons are often seen as dirty birds and an urban @@2@@ , but they are just the latest in a long line of animals that have been found to have abilities to help humans. Despite having a brain no bigger than the @@3@@ of your index finger, pigeons have a very impressive @@4@@memory. Recently it was shown that they could be trained to be as accurate as humans at detecting breast cancer in images.","Rats are often @@5@@ with spreading disease rather than @@6@@ it, but this long-tailed animal is highly @@7@@ . Inside a rat's nose are up to 1,000 different types of olfactory receptors (嗅觉感受器), whereas humans only have 100 to 200 types. This gives rats the ability to detect @@8@@ smells. As a result, some rats are being put to work to detect TB(肺结核). When the rats detect the smell, they stop and rub their legs to @@9@@ a sample is infected.","Traditionally, a hundred samples would take lab technicians more than two days to @@10@@ , but for a rat it takes less than 20 minutes. This rat detection method doesn't rely on specialist equipment. It is also more accurate—the rats are able to find more TB infections and, therefore, save more lives."],"options":{"A":"associated","B":"examine","C":"indicate","D":"nuisance","E":"peak","F":"preventing","G":"prohibiting","H":"sensitive","I":"slight","J":"specify","K":"superior","L":"suspicious","M":"tip","N":"treated","O":"visual"},"answers":{"1":"superior","2":"nuisance","3":"tip","4":"visual","5":"associated","6":"preventing","7":"sensitive","8":"slight","9":"indicate","10":"examine"},"answerLetters":{"1":"K","2":"D","3":"M","4":"O","5":"A","6":"F","7":"H","8":"I","9":"C","10":"B"},"origNums":[26,27,28,29,30,31,32,33,34,35]},{"n":5,"paras":["We all know there exists a great void（空白）in the public educational system when it comes to @@1@@ to STEM（Science, Technology, Engineering and Mathematics）courses. One educator named Dori Roberts decided to do something to change this system. Dori taught high school engineering for 11 years. She noticed there was a real void in quality STEM education at all @@2@@ of the public educational system. She said, “I started Engineering For Kids (EFK) after noticing a real lack of math, science and engineering programs to @@3@@ my own kids in.”","She decided to start an afterschool program where children @@4@@ in STEM-based competitions. The club grew quickly and when it reached 180 members and the kids in the program won several state @@5@@, she decided to devote all her time to cultivating and @@6@@ it. The global business EFK was born.","Dori began operating EFK out of her Virginia home, which she then expanded to @@7@@ recreation centers. Today, the EFK program @@8@@ over 144 branches in 32 states within the United States and in 21 countries. Sales have doubled from $5 million in 2014 to $10 million in 2015, with 25 new branches planned for 2016. The EFK website states, “Our nation is not @@9@@ enough engineers. Our philosophy is to inspire kids at a young age to understand that engineering is a great @@10@@.”"],"options":{"A":"attracted","B":"career","C":"championships","D":"degrees","E":"developing","F":"enroll","G":"exposure","H":"feasible","I":"feeding","J":"graduating","K":"interest","L":"levels","M":"local","N":"operates","O":"participated"},"answers":{"1":"exposure","2":"levels","3":"enroll","4":"participated","5":"championships","6":"developing","7":"local","8":"operates","9":"graduating","10":"career"},"answerLetters":{"1":"G","2":"L","3":"F","4":"O","5":"C","6":"E","7":"M","8":"N","9":"J","10":"B"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":6,"paras":["“Science and everyday life cannot and should not be separated.” Those were the words uttered by Pioneering British scientist Rosalind Franklin, who firmly believed that the pursuit of science should be @@1@@ to all.","As a woman working in the first half of the 20th century, Franklin’s contributions to some of the greatest scientific discoveries of our time including the structure of DNA— were sadly @@2@@in her lifetime.","More than 60 years after Franklin’s death, we are @@3@@living in a different world, where women play an important part in every echelon (阶层) of our society— not least in science, innovation ,higher education and research. UK universities are world leaders when it comes to advancing and @@4@@gender equality.","In the past decade, we have seen a @@5@@ increase in England in the number of women accepted on to full-time undergraduate degrees in science, technology, engineering and maths(Stem subjects). And in the last academic year, women @@6@@ for more than half of all Stem postgraduates at UK universities.","Data shows us the @@7@@ to success gets harder for women to climb the further up they go.Although women make up the majority of undergraduates in our universities, just under half of academic staff are female. At @@8@@ levels, only a quarter of professors are women, and black women make up less than 2% of all female academic staff.","There are also stark differences in pay across grades. The gender pay gap based on median salaries across the sector in 2016-2017 was 13.7%, @@9@@ there is still some way to go to ensure women are rising through the ranks to higher grade positions and being paid @@10@@  ."],"options":{"A":"accessible","B":"accounted","C":"adaptation","D":"appropriately","E":"considerable","F":"effective","G":"ladder","H":"misread","I":"nomination","J":"overlooked","K":"promoting","L":"senior","M":"submission","N":"suggesting","O":"thankfully"},"answers":{"1":"accessible","2":"overlooked","3":"thankfully","4":"promoting","5":"considerable","6":"accounted","7":"ladder","8":"senior","9":"suggesting","10":"appropriately"},"answerLetters":{"1":"A","2":"J","3":"O","4":"K","5":"E","6":"B","7":"G","8":"L","9":"N","10":"D"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":7,"paras":["Have you ever used email to apologize to a colleague? Delivered a @@1@@ to a subordinate (下属) with a voice-mail message? Flown by plane across the country just to deliver important news in person? The various communication options at our fingertips today can be good for @@2@@and productivity—and at the same time very troublesome. With so many ways to communicate, how should a manager choose the one that's best— @@3@@ when the message to be delivered is bad or unwelcome news for the recipient? We've @@4@@ business communication consultants and etiquette (礼仪) experts to come up with the following guidelines for @@5@@ using the alternative ways of delivering difficult messages.","First of all, choose how personal you want to be. A face-to-face communication is the most @@6@@ . Other choices, in descending order of personalization, are: a real-time phone call, a voice-mail message, a handwritten note, a typewritten letter, and the most @@7@@ is email. Some of these may change order according to the @@8@@situation or your own preferences; for example, a handwritten note might seem more personal than voice-mail. How do you decide on the best choice for the difficult message you've got to deliver? “My @@9@@ concern is: How can I soften or civilize this message?” says etiquette expert Dana Casperson. “So when I apologize, I usually choose in-person first, or a phone conversation as my top alternative, and maybe a handwritten note next. Apologizing by email is something I now totally @@10@@ .”"],"options":{"A":"avoid","B":"convenience","C":"effectively","D":"escape","E":"intimate","F":"particularly","G":"primary","H":"prompt","I":"reward","J":"silent","K":"specific","L":"surveyed","M":"unfriendly","N":"warning","O":"witnessed"},"answers":{"1":"warning","2":"convenience","3":"particularly","4":"surveyed","5":"effectively","6":"intimate","7":"unfriendly","8":"specific","9":"primary","10":"avoid"},"answerLetters":{"1":"N","2":"B","3":"F","4":"L","5":"C","6":"E","7":"M","8":"K","9":"G","10":"A"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":8,"paras":["Wise buying is a positive way in which you can make your money go fuller. The way you go about purchasing an article or a service can actually @@1@@ you money or can add to the cost. Take the @@2@@example of a hairdryer, if you are buying a hairdryer，you might think that you are making the @@3@@buy if you choose one whose look you like and which is also the cheapest @@4@@price. But when you get it home you may find that it takes twice as long as a more expensive @@5@@to dry your hair. The cost of the electricity plus the cost of your time could well make your hairdryer the most expensive one of all.","So what principles should you @@6@@when you go out shopping? If you keep your home, your car or any valuable @@7@@in excellent condition，you’ll be saving money in the long run. Before you buy a new @@8@@，talk to someone who owns one If you can. Use it or borrow it to check it suits your particular purpose. Before you buy an expensive @@9@@or a service，do check the price and what is on offer. If possible, choose @@10@@three items or three estimates."],"options":{"A":"possession","B":"save","C":"best","D":"appliance","E":"material","F":"from","G":"simple","H":"with","I":"in","J":"element","K":"model","L":"item","M":"easy","N":"adopt","O":"reasonable"},"answers":{"1":"save","2":"simple","3":"best","4":"in","5":"model","6":"adopt","7":"possession","8":"appliance","9":"item","10":"from"},"answerLetters":{"1":"B","2":"G","3":"C","4":"I","5":"K","6":"N","7":"A","8":"D","9":"L","10":"F"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":9,"paras":["Years ago, doctors often said that pain was a normal part of life. In particular, when older patients @@1@@of pain, they were told it was a natural part of aging and they would have to learn to live with it.","Times have changed. Today, we take pain @@2@@. Indeed, pain is now considered the fifth vital sign, as important as blood pressure, temperature, breathing rate and pulse in @@3@@a person's well-being. We know that chronic (慢性的) pain can disrupt (扰乱) a person's life, causing problems that @@4@@ from missed work to depression.","That's why a growing number of hospitals now depend upon physicians who @@5@@ in pain medicine. Not only do we evaluate the cause of the pain, which can help us treat the pain better, but we also help provide comprehensive therapy for depression and other psychological and social @@6@@ related to chronic pain. Such comprehensive therapy often @@7@@the work of social workers, psychiatrists (心理医生) and psychologists, as well as specialists in pain medicine.","This modern @@8@@for pain management has led to a wealth of innovative treatments which are more effective and with fewer side effects than ever before. Decades ago, there were only a @@9@@ number of drugs available, and many of them caused @@10@@side effects in older people, including dizziness and fatigue. This created a double-edged sword: the medications helped relieve the pain but caused other problems that could be worse than the pain itself."],"options":{"A":"result","B":"involves","C":"significant","D":"range","E":"relieved","F":"issues","G":"seriously","H":"magnificent","I":"determining","J":"limited","K":"gravely","L":"complained","M":"respect","N":"prompting","O":"specialize"},"answers":{"1":"complained","2":"seriously","3":"determining","4":"range","5":"specialize","6":"issues","7":"involves","8":"respect","9":"limited","10":"significant"},"answerLetters":{"1":"L","2":"G","3":"I","4":"D","5":"O","6":"F","7":"B","8":"M","9":"J","10":"C"},"origNums":[1,2,3,4,5,6,7,8,9,10]},{"n":10,"paras":["Britain is not just one country and one people; even if some of its inhabitants think so. Britain is, in fact, a nation which can be divided into several @@1@@ parts, each part being an individual country with its own language, character and cultural @@2@@. Thus Scotland, Northern Ireland and Wales do not claim to @@3@@ to \"England\" because their inhabitants are not @@4@@\"English\". They are Scottish, Irish or Welsh and many of them prefer to speak their own native tongue, which in turn is @@5@@ to the others.","These cultural minorities (少数民族) have been Britain's original inhabitants. In varying degrees they have managed to @@6@@ their national characteristics, and their particular customs and way of life. This is probably even more true of the @@7@@areas where traditional life has not been so affected by the @@8@@of industrialism as the border areas have been. The Celtic races are said to be more emotional by nature than the English. An Irish temper is legendary. The Scots would rather @@9@@about their reputation for excessive thrift and prefer to be remembered for their folk songs and dances, while the Welsh are famous for their singing. The Celtic @@10@@ as a whole produces humorous writers and artists, such as the Irish Bernard Shaw, the Scottish Robert Bums, and the Welsh Dylan Thomas, to mention but a few."],"options":{"A":"incomprehensible","B":"temper","C":"remote","D":"separate","E":"understandable","F":"forget","G":"generally","H":"temperament","I":"preserve","J":"strictly","K":"traditions","L":"reserve","M":"growth","N":"apply","O":"belong"},"answers":{"1":"separate","2":"traditions","3":"belong","4":"strictly","5":"incomprehensible","6":"preserve","7":"remote","8":"growth","9":"forget","10":"temperament"},"answerLetters":{"1":"D","2":"K","3":"O","4":"J","5":"A","6":"I","7":"C","8":"M","9":"F","10":"H"},"origNums":[1,2,3,4,5,6,7,8,9,10]}],"reading":[{"n":1,"title":"The Do-It-Yourself Movement","paras":["How big is today’s do-it-yourself (DIY) trend? Well, consider that there are several TV channels devoted to do-it-yourself home improvement, and there are many magazines, books and websites that cater to the do-it-yourself.","What is behind this growing trend? There are several reasons why homeowners choose to tackle projects on their own. Firstly, many tutorials and information sources are available about most types of home improvement projects, which can help you complete your projects quickly and efficiently. Secondly, if you take on your own home improvement projects, you can save a lot of money. Thirdly, doing your own home improvement projects gives you all the control, and can ensure the project turns out exactly as you want it. Finally, do-it-yourselfers have fun and enjoy a sense of accomplishment（成就）when their projects are finished.","While it may seem like a relatively new trend, the do-it-yourself movement actually began after World War II, with the development of latex paint（乳胶漆）and easily installed wall coverings. Many households were being formed and construction tradesmen were in relatively short supply. Homeowner how-to magazines appeared and makers of home improvement products began to provide step-by-step instructions. Today, many do-it-yourselfers paint their own homes and many DIY households do a wide variety of home improvement projects and maintenance tasks themselves.","DIY Projects","Savvy（有见识的） homeowners who are also handy don’t need to hire a professional to repair and upgrade their homes. Many projects are easy for the homeowners to accomplish, and take little professional skill. With a little know-how and the right directions, you can give your home a major facelift for pennies on the dollar. In some cases, homeowners may find it cost-effective to hire a contractor（承包商）for more difficult projects.","DIY projects can have a big impact on your home. Making curtains, reupholstering（重新装饰） furniture, and using decorative painting techniques are easy for just about anyone to master, and they can give your home interior a needed boost. Painting your kitchen cabinets, updating fixtures like sinks and faucets（水龙头）, and replacing counter tops（台面） are also quick, easy and inexpensive projects that most homeowners can tackle. Replacing your lighting fixtures, the knobs on your cabinets, or the doors on your kitchen cabinets are other examples of easy and inexpensive fixes to improve your home interior space. For those with more skills and a little more time, bigger projects like replacing flooring, cabinets and bathroom fixtures can definitely be accomplished with the right instruction and attitude. Do-it-yourself projects can even be fun.","One place that do-it-yourselfers love to work is the yard. Instead of calling a landscaper（庭院设计师）， there are lots of DIY projects that you can do to increase your home’s curb appeal, as well as its enjoyment. Whether you are doing something simple, like planting a new garden or replacing your front door, or doing something more complicated, like building a pergola（花架） or erecting a stone wall, it’s certain your DIY project will add value and enjoyment to your home.","In many homes, the kitchen is often a center of activity, and it is important to consider your needs and those of your family’s while designing your new kitchen. The 5 basic kitchen layouts are one-wall, galley, L-shaped, U-shaped and wraparound. Kitchen cabinets, counter tops, flooring and major appliances are 4 key components of a kitchen design. The integration of these 4 components with a well-designed work flow will go a long way toward ensuring a successful kitchen remodeling（改造） project. It is helpful to develop a master plan before starting such a major undertaking. This plan is often arrived at with the help of an architect, interior decorator（装修工），and contractor if one is used. Having a plan help you to work within your budget and balance the costs of construction materials, cabinetry（橱柜）, appliances and labor.","With the right plan and research, you should be able to build a kitchen that adds to the value of your home, brings years of enjoyment and good use, and is a great place to hang out with family and friends."],"questions":[{"n":11,"stem":"Which of the following statements is NOT mentioned as the reason for people to engage in DIY?","options":{"A":"DIY makes people improve their homes in a short period of time.","B":"DIY is more cost-effective for people to improve their homes.","C":"In DIY, people can make their own choices in improving their homes.","D":"DIY provides a sense of challenge to people."},"answer":"D","answerText":"DIY provides a sense of challenge to people."},{"n":12,"stem":"What has helped DIY to become a trend?","options":{"A":"The ending of World War I.","B":"The demand of construction workers.","C":"The poor quality of products in market.","D":"The development of publishing technology."},"answer":"B","answerText":"The demand of construction workers."},{"n":13,"stem":"Which project needs more skills in DIY one’s home?","options":{"A":"Making curtains.","B":"Replacing counter tops.","C":"Replacing the doors on the kitchen cabinets.","D":"Replacing floors."},"answer":"D","answerText":"Replacing floors."},{"n":14,"stem":"Which task is simple in DIY the yard?","options":{"A":"Planting a new garden.","B":"Replacing floors.","C":"Building a pergola.","D":"Erecting a stone wall."},"answer":"A","answerText":"Planting a new garden."},{"n":15,"stem":"The underlined phrase “go a long way toward” in Paragraph 7 means “_____________”.","options":{"A":"be far away","B":"be difficult","C":"be helpful","D":"be uncertain"},"answer":"C","answerText":"be helpful"}]},{"n":2,"title":"Model Ships Keep History Alive — Enthusiast Has Spent 30 Years Meticulously Recreating Vessels from Different Eras","paras":["Wearing a mask and gloves, Wu Pei, 65, carefully worked the wooden steps on the scale model of the famed Swedish warship Vasa with a file and then polished them with emery paper.","“The middle part of the steps should be made to look dented and old, like the original ship,” said Wu in his workshop in Hefei, Anhui Province.","In an era when ships are no longer the main model of transportation for travelers, Wu has spent 30 years painstakingly recreating old ships from different eras and countries.","His 300-square-meter workshop is packed with handmade models of warships, fishing boats and schooners（纵帆船）. Many of his works have been exhibited in local museums.","“Each ship has its own story and is part of history. I want to keep the history alive through these ships,” the model-ship maker said.","Growing up by the Yangtze River, Wu was fascinated by the vessels that passed along the waterway. His interest grew further when hearing his father tell stories about sailing.","“I have liked handiwork since childhood. I tried to carve a small stone boat during my summer vacation,” Wu recalled, thinking of his first handmade boat.","His various work experiences as a carpenter, painter and carver paved the way for making model ships. In the 1990s, Wu decided to focus on the pursuit full time after the factory he worked in was closed.","“Building model ships demands great patience and meticulousness（谨慎），and it can take months and sometimes even more than a year to complete one,” said Wu, adding that all the models are built from scratch, using wood and wire for the hull（船身）and canvas for the sails.","Authenticity","However, the biggest challenge is not making a ship, but researching information about it before starting a project.","“We have to respect history and try to recreate the ancient ships according to the historical records rather than by imagination,” said Wu, adding that the lack of original drawings of many ancient Chinese vessels made the process even harder.","In one case, Wu spent two and a half years making a treasure ship, a large wooden vessel in the fleet of Admiral Zheng He, who led seven expeditionary（远征的）voyages during the Ming Dynasty (1368-1644).","“There are no clear records left about its layout and facilities, and I had to find clues from many places and piece them together like completing a jigsaw puzzle,” Wu said.","After searching in many public libraries, he even asked a friend in Japan to help him find an art collection that could shed light on the ship’s original look.","His final work, a miniature 4 meters high, 3.2 meters long and 1.2 meters wide, retains as much the detail as the original, with a watchtower, anchors, guard bars, lamps and dozens of cannons.","The ship was later collected by a museum in Wuhan, Hubei Province, for 280,000 yuan ($40,200) .","Cultural links","“Ships are also cultural icons, which reflect different cultures, economies and history at different times and regions,” Wu said. “The culture embodied （体现） in these ships is the part that captivates me the most.”","Wu has made a 6-meter ancient Chinese passenger ship, based on a 10-centimeter drawing from the Song Dynasty (960-1279) . He was impressed by the wisdom of the ancient people.","“This ship is well-equipped. There are beautifully carved windows, comfortable tables and seats for passengers to have a rest and even coops to raise chickens,” Wu said.","He reproduced all the components, including windows, doors and movable rudders（舵）and lighting.","Besides Chinese ships, he has also made many Western ships including an ancient Roman warship. “This ship dates back to 50 BC and is shaped like a dolphin because ancient Romans adored dolphins,” Wu said.","He has made a total of 600 model ships and hopes to create more ancient ships.","To his relief, Wu’s daughter and several young people are learning the craft with him, and he hopes they will take up the baton（接力棒）one day. Each Monday, he also teaches students about model ships at a primary school in Hefei.","“I hope more people have access to this type of craftsmanship and understand the traditions and history behind the model ships,” Wu said."],"questions":[{"n":16,"stem":"What attracted Wu when he was young?","options":{"A":"Sports.","B":"Stories.","C":"Traveling.","D":"Carving."},"answer":"D","answerText":"Carving."},{"n":17,"stem":"Which of the following is NOT Wu’s work experience?","options":{"A":"Admiral.","B":"Carpenter.","C":"Painter.","D":"Carver."},"answer":"A","answerText":"Admiral."},{"n":18,"stem":"What is the biggest challenge for Wu?","options":{"A":"Making a ship.","B":"Researching information.","C":"Imagining history.","D":"Drawing pictures."},"answer":"B","answerText":"Researching information."},{"n":19,"stem":"What does it mean by “ships are also cultural icons” in Paragraph 17?","options":{"A":"People admire ships.","B":"Culture attracts people.","C":"Cultural elements are reflected in ships.","D":"History is not the part of culture."},"answer":"C","answerText":"Cultural elements are reflected in ships."},{"n":20,"stem":"Which quality for a carver is NOT mentioned as needed in building model ships?","options":{"A":"Patience.","B":"Carefulness.","C":"Respect to history.","D":"Imagination."},"answer":"D","answerText":"Imagination."}]},{"n":3,"title":"An Artist Whose Heart Beats for the World","paras":["In a world facing increasing conflict and instability, a Chinese Canadian is sending messages of love and peace through his artwork.","William Ho, 60, who arrived in Canada from China 42 years ago, teaches Chinese brush painting at his art gallery in Unionville, Markham, a suburb of Toronto.","He is known as a goodwill ambassador of love and hope, and founder of One Heart Beat, a global initiative to help needy people and vulnerable children through art, culture and relief work.","The United Nations invited Ho to exhibit his art and his masterpiece, also called One Heart Beat, at its headquarters in New York in 2006, and he then became a UN global partner.","“This one heart beat that all humanity shares has been demonstrated by a single stroke in Chinese ink, symbolizing the simple truth that we, as one global family, are all interconnected by the common one heart beat,” he illustrated.","Versions of his one-stroke painting One Heart Beat are on display at UN Headquarters, the Canadian National Museum of Civilization, Beijing University and cities across the world.","Ho has been doing Chinese art and Chinese brush painting for more than 50 years and teaching for over 30. He has more than 3,000 students from around the world.","“I actually started in Western art when I was younger, working in pencil drawing, oil painting, water color, etc. However, after I encountered Chinese brush painting a couple of years later, my eyes and mind were enlightened,” Ho recalled.","Chinese brush painting has utilized almost all the colors going back at least 2,000 years. In many instances, Ho said that it is Western painting and artists learning through or being influenced by Chinese painting. Monet and his Water Lilies series is one good example, Ho said.","Chinese and Western artists should respect, appreciate and learn from each other, Ho said. “Self respect and mutual respect are the keys for real cultural exchange and global harmony.”","Ho’s artworks embody his philosophy that every life is non-replaceable and precious; people of different races, religious affiliations and beliefs should all be respected, as global harmony is rooted in global and local mutual respect.","That is a reason he emphasizes that “lives can be the most beautiful masterpieces of art, and art can be living”.","Ho said one of his passions and missions is to bring Chinese culture “back to” the center stage of the world, as it had been for thousands of years.","“Being of Chinese descent, on one hand, we’re very proud of our 5,000 years of history and civilization; on the other hand, we have a painful history marked by weaknesses and humiliation（羞辱）one century ago,” Ho said.","A principle of ancient Chinese wisdom has been, “Don’t overstate ourselves; don’t understate（低估）ourselves.”","“Non-Chinese people, particularly Western people, often misunderstand other cultures, particularly Chinese culture,” Ho said. “They prefer to self- believe and they think themselves understood when, in fact, they have half- knowledge or half-understanding.”","One of the themes in Ho’s speeches delivered at UN Headquarters, the Canadian Parliament and Beijing University was “position well China, and position well the world”.","Ho said that some countries demand special treatment from the world or the international court in the name of democracy and freedom.","“This mentality is sick, selfish and bad. The people of the world and Mother Nature are saying no to the greedy. In fact, the whole world cannot afford these types of demands. We as a global family wouldn’t allow this to happen.” Ho said.","Contrary to greed, Chinese culture believes that “less is more”.","“We create paintings not only through the expression of the look or form of the subjects, but more importantly, through the void, emptiness and nothingness— spaces of imagination,” he said.","From his perspective, there are three pillars of Chinese culture: Confucianism, Taoism and Buddhism, with Confucian thinking predominant. But in Chinese brush painting, Taoism has more  influence.","“Chinese culture has been enlightening the world through our art, literature, philosophy, medicine, technologies in astronomy, navigation and four great inventions (paper making, commercial printing, gunpowder and the compass),” Ho said."],"questions":[{"n":11,"stem":"Which of the following is NOT the job of William Ho?","options":{"A":"A doctor specializing in heart disease.","B":"A teacher and artist.","C":"A goodwill ambassador.","D":"A founder of a global initiative."},"answer":"A","answerText":"A doctor specializing in heart disease."},{"n":12,"stem":"What is One Heart Beat?","options":{"A":"A medical project.","B":"A painting and global initiative.","C":"A peace plan.","D":"A musical piece."},"answer":"B","answerText":"A painting and global initiative."},{"n":13,"stem":"Which of the following statements is correct about William Ho?","options":{"A":"He left Canada when he was 18.","B":"He owns an art gallery.","C":"He studied Chinese art when he began his art learning.","D":"He emphasizes the importance of learning painting."},"answer":"B","answerText":"He owns an art gallery."},{"n":14,"stem":"Which of the following is correct about Chinese brush painting?","options":{"A":"It has a long history.","B":"It was influenced by Western painting.","C":"It was the most important art form.","D":"It has always been in the center stage of the world."},"answer":"A","answerText":"It has a long history."},{"n":15,"stem":"What of the following statements can best express the theme of Ho’s painting?","options":{"A":"We are very proud of our 5,000 years of history and civilization.","B":"Chinese culture believes that “ less is more”.","C":"In Chinese brush painting, Taoism has more influence.","D":"We are interconnected by the common one heart beat."},"answer":"C","answerText":"In Chinese brush painting, Taoism has more influence."}]},{"n":4,"title":"Chinese Poetry- -Tang Poetry and Poets","paras":["Tang Poetry","Poetry in the Tang Dynasty ( 618-907 ) is an unparalleled (无与伦比的) system and reaches the highest point in the development of the poem. It really deserves its fame of rare value in Chinese culture. Its dazzling value consists of an ideal combination of thoughts and art. In later study of literature, it is spoken of as being representative of the whole classical literature along with two other styles of poetry —Tang Shi, Song Ci, Yuan Qu ( Poetry in the Tang Dynasty, Ci in the Song Dynasty, and Qu in the Yuan Dynasty ).","When considering authors, we find that, poets exist in all walks of life, ranging from emperors, officials, monks, peasants, fishermen and even children. From the point of view of themes, it tells of politics, the military, history, landscapes, street scenes, love and so on. From the angle of style, there are creations of varying depth with numerous and complicated genres. As for quantity, a total of over 50,000 poems have been collected and no one has any idea how many more have been lost.","Depending upon the period of its development, poetry dating from the Tang Dynasty can be classified into four groups, namely Early Tang Dynasty, Flourishing Tang, Mid-Tang and Late Tang Dynasty.","In the Early Tang Dynasty,most of the poets followed the style of their forebears and created a blend of the characteristics of the north and south. Eventually the field of literature was refreshed and became more vigorous as a result of those who are known as The Four Talents—Wang Bo, Yang Jiong, Luo Binwang and Lu Zhaolin. In spite of their lower social status, each of them was gifted and has left us with their cheerful spirit.","Famous Tang Poets","Poems of the period known as the Flourishing Tang Dynasty enjoyed a golden environment owing to the wise reign, prosperous economy, and the prevailing strength of diplomacy. The era endowed (赋予) poets with broad horizons, positive and unrestrained (不加约束的, 豪放不羁的) emotion, and innovative inspiration. There are many representatives we can list :","Li Bai enjoys the title of the “Supernatural Being of Poem”. He was a genius whose works were full of passion, imagination and also elegance. Even now his Jing Ye Si (Thoughts on the Silent Night) is quite popular and nearly everyone knows it, even children as young as two years of age. His other verses (诗) , exceeding 900 in all, are also notable.","Du Fu, known as the “ Saint of Poem” , was strict in his use of metrical (格律的) verses. His Deng Gao（Climbing Up）achieved the perfection of sheer professionalism (精湛技巧) .","Wang Wei, the poet of landscapes, has written lots of elegant and exquisite verses, such as “bright moon lighting on the pine forests, clear water found running on the stones”. The tranquil (平静的) feeling he gave through his poetry is utterly wonderful.","Cui Hao created the best of the seven-worded regulated poems - The Yellow Crane Tower with the verse “ yellow crane flies and never back, white cloud floats away for thousand years”.","Cen Shen was skillful in his descriptions of colorful scenes in the then northwest China and his famous sentence conveying the delight with snow “just like the sudden spring wind overnight blows, thousands of pear trees come to bloom”.","In the Mid-Tang Dynasty, numerous poets became well known. In this period, the politics suffered many rebellions and economy declined. The poets also turned the attention from state affairs to the unimportant things of daily life, and from the glorification (赞美) of landscapes to the spirits and hopes. Poets like Liu Zongyuan and Wei Yiwu expressed themselves through the plain depiction of sights around them - a lonely old man fishing on the river that was covered with snow is the typical scene of their poems. Another renowned literary figure is Bai Juyi. His The old Charcoal Seller fully satirized the dark social reality. And the Chang Hen Ge ( Song of Eternal Lament ) praised the eternal love between Emperor Xuanzong in flourishing Tang and his beloved concubine Yang Guifei.","In the Late Tang Dynasty, with the deterioration (衰败) of the government, the poems reflected more and more the hopeless and helpless feelings of the people in a heavy way. Poets turned to song with nostalgia for the old times and former splendor. The most talented of these were Li Shangyin and Du Mu. Some of their works are about beauty, some about depressed feeling as emperors failed to value them."],"questions":[{"n":16,"stem":"Which genre does NOT belong to poetry?","options":{"A":"Tang Shi.","B":"Song Ci.","C":"Yuan Qu.","D":"Prose."},"answer":"D","answerText":"Prose."},{"n":17,"stem":"Which of the following is the characteristic of poets in the Early Tang Dynasty?","options":{"A":"They created a blend of the north and south style.","B":"They lived in a golden environment.","C":"They enjoyed high social ranks.","D":"They had unrestrained emotion."},"answer":"A","answerText":"They created a blend of the north and south style."},{"n":18,"stem":"Which of the following statements is correct about Du Fu?","options":{"A":"He was known as the “Supernatural Being of Poem”.","B":"He was professional in using metrical verses.","C":"He created tranquil feelings in his poems.","D":"He was good at seven-worded regulated poems."},"answer":"B","answerText":"He was professional in using metrical verses."},{"n":19,"stem":"Which poem expressed the criticism of dark social reality?","options":{"A":"Jing Ye Si.","B":"Deng Gao.","C":"Old Charcoal Seller.","D":"Chang Hen Ge."},"answer":"C","answerText":"Old Charcoal Seller."},{"n":20,"stem":"The Late Tang Dynasty was a time period featured by________.","options":{"A":"wise reign","B":"prosperous economy","C":"prevailing strength of diplomacy","D":"deterioration of the government"},"answer":"D","answerText":"deterioration of the government"}]},{"n":5,"title":"Time Management","paras":["Definition of Time Management","“Time management” refers to the process of organizing and planning how to divide your time between specific activities. Good time management enables you to work smarter--not harder--so that you get more done in less time, even when time is tight and pressures are high. Failing to manage your time damages your effectiveness and cause stress.","It seems that there is never enough time in the day. But, since we all get the same 24 hours, why is it that some people achieve so much with their time than others? The answer lies in good time management. That is, the highest achievers manage their time exceptionally well.","Good time management requires an important shift in focus from activities to results: Being busy isn’t the same as being effective. (Ironically, the opposite is often closer to the truth.)","Spending a day in a frenzy of activity often achieves less, because you are dividing your attention between so many different tasks. Good time management lets you work smarter--not harder--so you get more done in less time.","The Time for the Important Things","Although there are lots of reasons for the importance of time management, the most important reason is that we all want more time for the things that are important to us. There are people who always say they haven’t enough time for the things they want to do:",". Time for family",". Time for friends",". Time for work (that’s a category all by itself)",". Time for exercise",". Time for education",". Time for finances",". Time for giving back to your community",". Time for golf, or fishing, or whatever hobbies you enjoy","Benefits of Time Management","“Time management” is the way that you organize and plan how long you spend on specific activities. It may seem counter—intuitive (反直觉) to dedicate precious time to learning about time management, but the benefits are enormous:",". Great productivity and efficiency",". A better professional reputation",". Less stress",". Increased opportunities for advancement",". Greater opportunities to achieve important life and career goals","Consequences of Failing to Manage Time Well","Failing to manage your time effectively can have some very undesirable consequences:",". Missed deadlines",". Inefficient work flow",". Poor work quality",". A poor professional reputation and a stalled (停滞的) career",". Higher stress levels","Spending a little time learning about time--management techniques will have huge benefits now--and throughout your career.","People Who Need Time Management","Obviously CEOs need different time management strategies than those with really important careers--moms, and those they care for--students. Time management in the workplace needs to address hundreds or even thousands of emails, telephone calls, meetings, deadlines and shifting priorities. By following some simple strategies that really work, you can stay on top of it all.","Time management for moms (and dads, of course) deals with different challenges than in the workplace. Often taking care of the house and children leaves moms feeling totally overwhelmed and they feel like they have to be supermom--handling everything for everyone.","Finally, students obviously have their own unique needs, balancing studying and homework, friends, sports, helping around the house, and so much else. Time management for students specifically addresses these unique needs, giving you strategies to handle everything coming at you.","Key Points","Time management is the process of organizing and planning how much time you spend on specific activities. Spending some time in learning about managing your own time, you can improve your ability to function more effectively and save your time in the future--even when time is tight and pressures are high."],"questions":[{"n":11,"stem":"Which of the following statements is the probable result of failing to manage your time mentioned in the passage?","options":{"A":"It costs a lot of money.","B":"It damages your health.","C":"It causes stress.","D":"It makes you jobless."},"answer":"C","answerText":"It causes stress."},{"n":12,"stem":"Which of the following statements is wrong about good time management according to the passage?","options":{"A":"The highest achievers manage their time exceptionally well.","B":"Good time management requires an important shift in focus from activities to results.","C":"Being busy isn’t the same as being effective.","D":"Good time management lets you work harder, not smarter."},"answer":"D","answerText":"Good time management lets you work harder, not smarter."},{"n":13,"stem":"What is the most important reason for time management?","options":{"A":"We all want more time for the things that are important to us.","B":"There is always enough time in the day.","C":"We divide our attention between so many different tasks.","D":"We all want to be high achievers."},"answer":"A","answerText":"We all want more time for the things that are important to us."},{"n":14,"stem":"Which of the following is NOT mentioned as the benefits of time management?","options":{"A":"Great productivity and efficiency.","B":"A better relationship.","C":"Increased opportunities for advancement.","D":"Greater opportunities to achieve career goals."},"answer":"B","answerText":"A better relationship."},{"n":15,"stem":"What is special about time management for students?","options":{"A":"Students have to address hundreds of emails.","B":"Students have to take care of the house.","C":"Students have to strike a balance between life and study.","D":"Students have the same strategies with the CEOs and moms."},"answer":"C","answerText":"Students have to strike a balance between life and study."}]},{"n":6,"title":"How to Stop Procrastinating: Top Tricks","paras":["Research shows 95 percent of people put off till tomorrow what they could do today, a habit that affects friends, families and co-workers. Here’s how to stop procrastinating for good.","Define What You’re Trying to Accomplish","That way, you know what you’re asking yourself to do “procrastination is driven, in part, by the gap between effort ( which is required now) and reward ( which you reap <收获> only in the future, if ever),” writes James Surowiecki in the New Yorker. He points out, “The vaguer the task, or the more abstract the thinking it requires, the less likely you are to finish it.”","Determine the Negative Effects of Waiting","Everybody procrastinates occasionally, but 20 percent of people are chronic procrastinators, according to the American Psychological Association. It’s a higher number than that of people who are diagnosed with clinical depression or phobias（恐惧症）, and a bad habit that can affect your health. Classic research published in Psychological Science found that students who procrastinated had lower levels of stress than other students at the beginning of the study, but toward the end, the costs outweighed the benefits. Procrastinators earned lower grades and experienced more stress and illness.","Write down Why You Don’t Want to Start","Imagine yourself starting the task, and take note of any unpleasant feelings you experience. It might be vulnerability, fear or shame. Procrastination can stem from a fear of inadequacy（能力不足） or failure. In one Journal of Research in Personality study , researchers told a group of students they would be given a math puzzle at the end of a session. Some students were told the task was meant to test their cognitive abilities, while others were told it was designed to be fun and meaningless. Participants could choose to prepare for the task or play a video game. Chronic procrastinators only skipped practicing for the test when told it was a measure of their abilities. When it was described as a meaningless game, they acted similarly to non-procrastinators. Chronic procrastinators would rather have others assume they lack effort rather than ability, researchers say.","Give Yourself a Deadline for Planning","Strategize（制定策略） how to best tackle a task, but don’t let this process drag on. “Gathering resources and information is productive and useful, but some people seem to be unable to make decisions, and those are the serious procrastinator,” said Joseph Ferrari, PhD, a professor of psychology at DePaul University in Chicago, in an American Psychology Association article. “They let others decide for them, so there is not blame for failure attributed to them. When one continues to gather beyond the point of being adequate resources, then they are being indecisive （优柔寡断的）and the waiting is counterproductive （适得其反的）.” Give yourself, say, a 15-minute time limit to decide where you’re going to work on your task, how you’ll do it, and what resources you’ll need. After that, get started.","Tell Somebody Your Goals","Procrastinators may need the urgency of a looming deadline to get motivated, but that motivation doesn’t always materialize when they are their own authority. (In a 2014 National Bureau of Economic Research study, participants who self-imposed a deadline performed worse on a word jumble <字谜> test than participants who were given evenly spaced deadlines for each jumble or a final deadline). Make yourself accountable by sharing your goals with someone else: Tell a friend about how you’ll knock out a work project this afternoon or write a social media post about how you’re (finally) going to paint your bedroom this weekend. Knowing others are expecting results from you may give you the push you need.","Off Track? Consider Your Values","Stopping a procrastination habit requires self-control. A Journal of Personality and Social Psychology study found that the best way to boost self-regulation is to get in touch with your core values. Ask yourself: Why are you really doing this task? Why is it important for your long- term goals? Perhaps you want to finish chores so you can spend more time with your family during the weekend. Or perhaps you need to dedicate time to a work project to expand your skill set in the career you’re passionate about. Affirm who you are and what you’re committing to. At the end of the day, your goals reflect you and your values.","Imagine the Brilliant Outcomes","It may not seem like it now, but eventually this task will be completed. What will that look like? Visualize (设想) how you’ll celebrate when you press “send” on emailing that report or throw away the last box from unpacking your house. What emotions will you feel? Where will you celebrate? How will your friends and family celebrate with you? Also, don’t forget to reward yourself along the way. It can be as simple as watching your favorite YouTube cat video after 30 minutes of work (but just one until you’re done!). (801 words)"],"questions":[{"n":16,"stem":"What is the main idea of Paragraph 2?","options":{"A":"You should know about what procrastinating is.","B":"You should set clearer goals.","C":"You should have more abstract thinking.","D":"You should make efforts to get reward."},"answer":"B","answerText":"You should set clearer goals."},{"n":17,"stem":"Which of the following statements is true about the negative effects of procrastinating?","options":{"A":"Procrastinators are diagnosed with clinical depression.","B":"Procrastinators have lower levels of stress all the time.","C":"Procrastinators have lower grades.","D":"Procrastinators are healthy."},"answer":"C","answerText":"Procrastinators have lower grades."},{"n":18,"stem":"What conclusion does the research in Paragraph 4 draw?","options":{"A":"Procrastinators don’t like math puzzles.","B":"Procrastinators have similar behaviors with non-procrastinators.","C":"Procrastinators actually lack ability.","D":"Procrastinators fear failure in face of a task."},"answer":"D","answerText":"Procrastinators fear failure in face of a task."},{"n":19,"stem":"What does the first sentence in Paragraph 6 imply?","options":{"A":"It should be better to share your goals with someone else.","B":"We can control our motivation.","C":"The motivation needs authority.","D":"You should count your goals."},"answer":"A","answerText":"It should be better to share your goals with someone else."},{"n":20,"stem":"What is the best way of self-control?","options":{"A":"To reward yourself along the way.","B":"To celebrate the outcomes with your friends.","C":"To consider your core values.","D":"To watch your favorite YouTube video."},"answer":"C","answerText":"To consider your core values."}]},{"n":7,"title":"","paras":["Some people think if you are happy, you are blind to reality. But when we research it, happiness actually raises every single business and educational outcome for the brain. How did we miss this? Why do we have these societal misconceptions (错误的想法) about happiness? Because we assumed you were average.","When we study people, scientists are often interested in what the average is. If we study what is merely average, we will remain merely average.","Many people think happiness is genetic. That’s only half the story, because the average person does not fight their genes. When we stop studying the average and begin researching positive outliers--people who are above average for a positive dimension like optimism or intelligence --a wildly different picture emerges. Our daily decisions and habits have a huge impact upon both our levels of happiness and success.","Scientifically, happiness is a choice. It is a choice about where your single processor brain will devote its finite resources as you process the world. If you scan for the negative first, your brain literally has no resources left over to see the things you are grateful for or the meaning embedded in your work. But if you scan the world for the positive, you start to reap an amazing advantage.","Now that here is research validity to these claims, the working word is starting to take notice. In January, I wrote the cover story for the Harvard Business Review magazine on “Happiness Leads to Profits”. Based on my article called “Positive Intelligence” and my research in The Happiness Advantage, I outlined our researched conclusion: The single greatest advantage in the modern economy is a happy and engaged workforce.    A decade of research in the business world proves that happiness raises nearly every business and educational outcome: raising sales by 37%, productivity by 31%, and accuracy on tasks by 19%, as well as a myriad of health and quality-of-life improvements.","Given the unprecedented (史无前例的，前所未有的) level of unhappiness at companies and the direct link between happiness and business outcomes, the question is NOT whether happiness should matter to companies. Given this research, it clearly should. The first question is: What can I do in my own life to reap the advantage of happiness?","Training your brain to be positive at work is just like training your muscles at the gym. Sounds simple, right? Well, think about how easy it is to make yourself go to the gym. The key with any new resolution is to make it a habit. New research on neuroplasticity (神经重塑) -- the ability of the brain to change even as an adult reveals that moderate actions can rewire (重新连线) the brain as you create “life habits”.","In The Happiness Advantage, I challenge readers to do one brief positive exercise every day for 21 days. Only through behavioral change can information become transformation.","·Write down three new things you are grateful for each day;","·Write for two minutes a day describing one positive experience you had over the past 24","hours;","·Exercise for 10 minutes a day;","·Meditate (冥想) for two minutes, focusing on your breath going in and out;","·Write one quick email first thing in the morning thanking or praising someone in your social","support network (family member, friend, old teacher).","But does it work? In the midst of the worst tax season in history I did a three-hour intervention at auditing and tax accounting firm KPMG, describing how to reap the happiness advantage by creating one of these positive habits. 4 months later, there was a 24% improvement in job and life satisfaction. Not only is change possible, this is one of the first long-term ROI (return on investment) studies proving that happiness leads to long- term quantifiable (可以计量的) positive change.","In a study I performed on 1,600 Harvard students in 2007, 1 found that there was a 0.7 correlation between perceived social support and happiness. This is higher than the connection between smoking and cancer. So if in the modern world we give up our social networks to work away from friends and follow celebrities on Twitter, we are trading off with our happiness and health.","Following up, I switched around the questions and asked how much social support employees provided (instead of received). The results were off the charts. Those high on provision of social support are 10 times more engaged at work and have a 40% higher likelihood of promotion over the next 4 years. In other words, giving at the office gets you more than receiving.","The greatest cultural myth in modern society is that we cannot change. My research proves that you can not only become more positive, but if you prioritize happiness in the present, you can reap an extraordinary advantage. (803 words)"],"questions":[{"n":11,"stem":"Which of the following statements is NOT true concerning happiness?","options":{"A":"Genes are the key element in researching happiness.","B":"Happiness is a choice of being happy or not.","C":"Happiness may matter to business.","D":"Doing positive exercise every day can raise one’s happiness."},"answer":"A","answerText":"Genes are the key element in researching happiness."},{"n":12,"stem":"What does the word “embedded” mean in Paragraph 4?","options":{"A":"Inserted.","B":"Enclosed.","C":"Implied.","D":"Contained."},"answer":"D","answerText":"Contained."},{"n":13,"stem":"The author’s intention of doing the research The Happiness Advantage is to ______.","options":{"A":"prove that scientists are often interested in what the average is","B":"challenge readers to do positive exercise","C":"prove there was a correlation between advantage and happiness","D":"prove that our daily habits have a huge impact upon our levels of happiness"},"answer":"C","answerText":"prove there was a correlation between advantage and happiness"},{"n":14,"stem":"Which of the following is NOT the way to reap the happiness advantage?","options":{"A":"Describing one positive experience.","B":"Training your muscles at the gym.","C":"Writing down new things you are grateful for.","D":"Receiving social support at office."},"answer":"D","answerText":"Receiving social support at office."},{"n":15,"stem":"What is the controlling idea of the author in this passage?","options":{"A":"Our daily decisions and habits have an influence on both our levels of happiness and success.","B":"We can reap the happiness advantage by creating positive habits.","C":"Happiness can raise advantages in many fields if only you are willing to prioritize it.","D":"There was a correlation between perceived social support and happiness."},"answer":"C","answerText":"Happiness can raise advantages in many fields if only you are willing to prioritize it."}]},{"n":8,"title":"","paras":["Peng Kaiping always wears a smile during his interviews. As the dean of the psychology department in Tsinghua University, he is considered a maverick (特立独行的人) in his field because of his unconventional approach to mental issues.","He helped rebuild Tsinghua's psychology department after returning to China from the University of California, Berkeley, in 2008. Psychology studies had been missing from the leading Chinese university since 1952.","“Happiness is more than emotion. It is a rigorous science and science tells us everyone is entitled to be happy. The only thing needed is to find the right way,\" Peng says, as he prepares for his keynote speech at the UN headquarters in New York on March 20, on the occasion of the International Day of Happiness.","The study of positive psychology only began to gain popularity in the United States in the late 1990s.","Meanwhile, many Chinese who were busy absorbing big changes in their lives, which China's fast economic development brought, didn't have the time to take issues such as anxiety seriously. The 53-year-old professor, who is an advocate of positive psychology, attracted public attention to the subject by releasing a “China happiness map\" last year.","Data from 300 Chines cities, collected over social media, was used by Peng and his team to create the ranking of China's “happiest cities”.","According to the map, the 5 happiest cities in China are Hangzhou in Zhejiang Province, Chuzhou in Anhui Province, Yuxi in Yunnan Province, Yingtan in Jiangxi Province, and Yangzhou in Jiangsu Province, Beijing and Shanghai failed to crack the top 50.","About 200 million posts were collected from Chinese microblogging platform Sina Weibo to","reflect elements of happiness in them.","More than 1,200 indices were introduced to the research, which made the US author Timothy Beneke describe Peng's project as “the largest data set in the history of psychology and probably the history of science\".","Many people might have seen the approach--based on data analysis, rather than questionnaire surveying-- as fresh, but some doubt whether subjective feelings are measurable.","“Subjective feelings only compose one part of indices. Individual fulfillment, engagement to community, relationship with surrounding people and ideals all determine our judgment to say whether a person is happy or not, Peng says.","He adds that while the research, based on social media inputs, isn't representative of the entire Chinese society, it shows that the country's rising middle class is the most active social group that is engaging in public discussions constantly.","A laboratory equipped with gadgets “measuring\" students' happiness will be opened later this year at Tsinghua, where wearable devices, virtual experience room and other tools and techniques will be used to analyze people's psychology.","Peng, however, cautions that in spite of such exciting methods, basic education remains at the heart of spreading joy in society.","A training program for teachers called “garden of happiness\" was launched nationwide by his team in 2012, when they sought to introduce “positive education in the curricula of elementary and high schools.","\"Happiness education isn't good if explained in abstract theories. It needs to be made easy for students to understand,\" he says, adding that an international positive education network of 6 countries including China will soon be established.","Positive psychology courses have been opened in the country’s developed areas including in Beijing, and the provinces of Jiangsu and Guangdong.","Peng is keen to make the subject available to the country's left-behind children, a large number whose parents have migrated to cities for jobs, leaving the children in the care of relatives, mostly in rural areas.","But such children lack access to the project at present.","Tsinghua's psychology department has established a fund to support creative ideas that promote happiness education in China. More than 300 plans have been received so far.","A list of the chosen candidates or projects will be released during the third China International Conference on Positive Psychology in July.","We've got some wonderful ideas, but China's situation is so diverse, and criteria for happiness in different areas greatly varies, he says. \"We can't promote one example nationwide.”","When the economy grows, Peng considers it natural for the society to emphasize individual achievements and nurture egoism. However, people should better review their paths leading to achievement in more detached ways.","“Traditional Chinese culture cares more for collectivism, and people always want to compare","with others. That may be an obstacle for us to regularly feel happy,\" he says.","The good thing is that China’s traditional dialectical thinking allows people to emphasize consciousness, honesty and social harmony, Peng adds. (759 words)"],"questions":[{"n":16,"stem":"Which of the following statements can best express the meaning of the sentence “Happiness is more than emotion”?","options":{"A":"Happiness can be various kinds of emotion.","B":"Happiness is a serious science.","C":"Happiness can be found by only some of the persons who are entitled to.","D":"Happiness is not only an emotion but also a kind of science."},"answer":"D","answerText":"Happiness is not only an emotion but also a kind of science."},{"n":17,"stem":"According to Peng, there are many factors influencing one's happiness, EXCEPT________.","options":{"A":"individual fulfillment","B":"creative ideas","C":"engagement to community","D":"relationship with surrounding people"},"answer":"B","answerText":"creative ideas"},{"n":18,"stem":"Which of the following statements is NOT true according to the passage?","options":{"A":"To migrate to cities is a way to find a job.","B":"Comparing with others brings happiness.","C":"Social harmony is emphasized by Chinese.","D":"Individual achievements can promote sense of happiness."},"answer":"B","answerText":"Comparing with others brings happiness."},{"n":19,"stem":"Which of the following can best express the meaning of “criteria” in Paragraph 22?","options":{"A":"A factor on which you judge.","B":"A factor on which you illustrate.","C":"A factor on which you inspire.","D":"A factor on which you argue."},"answer":"A","answerText":"A factor on which you judge."},{"n":20,"stem":"Which of the following words reflects the author's method of dealing with mental issues?","options":{"A":"Traditional.","B":"Untraditional.","C":"Formal.","D":"Informal."},"answer":"B","answerText":"Untraditional."}]},{"n":9,"title":"","paras":["Whether it’s business, IT companies, financial services or even education, artificial intelligence (AI) is being integrated into various industries. A recent study discovered that the use of AI in the education industry will grow by 47.5% through 2021. The technology’s impact will exist anywhere from kindergarten through higher education to corporate (公司) training, offering the opportunity to improve learners’ experience.","Here are 4 ways AI is changing the learning industry:","Smart Learning Content","Smart learning content, a trendy (时髦的) theme now, is being introduced at all levels, from elementary to post-secondary to corporate environments.","One of the ways to use this in an organization is when AI can condense the content into more digestible (易理解的) study guides with summary, flashcards and intelligent simulations (模拟). Smart learning content can also be used to design a digital curriculum and content across a variety of devices, including video, audio, and online assistant.","Intelligent Tutoring Systems","AI can also tutor a learner based on the difficulties they’re having. This involves something known as “Mastery Learning”. Mastery Learning is a set of principles largely tied to the work of educational psychologist Benjamin Bloom in the 1970s. This supports the effectiveness of individualized tutoring and instruction in the classroom.","There are now smart tutoring systems that use data from specific learners to give them the feedback and work with them directly. For instance, an intelligent tutoring system called ‘SHERLOCK” is being used to teach airforce technicians to diagnose electrical system problems in aircraft. Another advanced version of Intelligent Tutoring Systems is avatar-based training modules which were developed by the University of Southern California to train military personnel being sent on international posts.","While this AI application is still in its early stages, it will soon be able to work as a well-developed digital platform that helps learners with their educational needs in just about any area of need. Also, these platforms will soon be able to adapt to a wide variety of learning styles to help every educator and learner.","Virtual Facilitators and Learning Environments","With AI, an actual lecturer may soon be replaced by a robot. Well, not entirely! But there are already virtual human mentors and facilitators that can think and act like humans. But, how does a virtual facilitator think or act like a human?","A new trending technology known as the “touchless technology” or “gesture recognition technology” gives virtual facilitators the ability to respond or act like humans in a natural way, responding both verbal and nonverbal cues. Smart learning environments and platforms use AI, 3-D gaming, and computer animation to create realistic virtual characters and social interactions. This initiative includes more than virtual facilitators as Augmented Reality (增强现实技术) may soon be a part of the training.","Content Analytics","Content analytics refers to AI (specifically machine learning) platforms that make the best use of learning modules. Through AI, content taught to learners can be analyzed for maximum effect to take care of learners’ needs. Content analytics enables educators and content providers to not just create and manage their eLearning content, but also gain important insights into learners’ progress and understanding through a powerful set of analytics.","Learning is a domain (领域) largely ruled by human-to-human interaction. AI can analyze large amounts of data in real-time and automatically provide new content to help meet learners’ need for continual practice and feedback. This allows teachers or trainers to better understand the learner’s performance and make more effective personalized learning plans.","It is the apparent fear that human educators can or will be replaced by AI technologies in the coming decade. As AI advances in education and training, it seems that both intelligent systems and humans are needed to manage different aspects of learners’ academic and social competencies. AI will likely not replace but will serve as a support system to the human expert! (662 words)"],"questions":[{"n":11,"stem":"Which of the following statements is true concerning AI application in education?","options":{"A":"AI is only used in the education industry.","B":"The use of AI will be confined to schools and universities through 2021.","C":"AI can help make the learning content easier to accept.","D":"Smart learning content cannot be used to produce digital learning materials."},"answer":"C","answerText":"AI can help make the learning content easier to accept."},{"n":12,"stem":"According to the passage under the heading of Intelligent Tutoring System, ________.","options":{"A":"“Mastery Learning” is related to smart learning content","B":"AI can diagnose problems of learners and instruct learners individually","C":"“SHERLOCK” is a virtual facilitator to train Airforce technicians","D":"AI is ready applied to various learning styles"},"answer":"B","answerText":"AI can diagnose problems of learners and instruct learners individually"},{"n":13,"stem":"Which of the following statements is correct about touchless technologies?","options":{"A":"It supports the effectiveness of individualized tutoring.","B":"It enables educators to manage learning content","C":"It allows teachers to better understand learners’ progress.","D":"It gives virtual facilitators the ability to respond or act like humans in a natural way."},"answer":"D","answerText":"It gives virtual facilitators the ability to respond or act like humans in a natural way."},{"n":14,"stem":"Which of the following is NOT the role of AI in learning?","options":{"A":"AI can condense a lecture into flashcards and smart study guides.","B":"AI can tutor a learner based on the difficulties they’re having.","C":"A virtual facilitator can entirely replace an actual lecturer.","D":"Content analytics can help educators understand learners’ progress."},"answer":"C","answerText":"A virtual facilitator can entirely replace an actual lecturer."},{"n":15,"stem":"Which of the following words can best describe the author’s attitude towards AI?","options":{"A":"Optimistic.","B":"Pessimistic.","C":"Ambiguous.","D":"Skeptical."},"answer":"A","answerText":"Optimistic."}]},{"n":10,"title":"","paras":["The fast development of robotics has raised public concern about robots replacing workers not only on factory floors but also in offices, and causing a global unemployment crisis. To an extent, people’s concern seems justified. For example. Apple lnc.’s largest original equipment manufacturer Foxconn Technology Group has started using robots in large numbers, resulting in many workers losing their jobs.","An equally fearsome threat is the wide application of artificial intelligence, because it can render many professionals, including financial analysts, jobless. Japan-based Fukoku Mutual Life Insurance Company, for instance, laid off 30 percent of its employees in the claims settlement department in January, as those posts were to be taken over by machines with artificial intelligence.","The other major concern is that the already large number of jobless people around the world will increase further, worsening the already skewed (扭曲的) wealth distribution. More money will flow into the wallets of capitalists, and common people’s incomes will drop remarkably, because the value of their labor and skills will dwindle, and the widening income gap, if unchecked, will cause serious social problems around the globe.","Some countries have already realized this problem, and taken some countermeasures (对策) to address it. The European Parliament recently held a vote on a proposed bill on the use of robots in industrial, health care, entertainment and some other sectors. The bill will entitle governments to levy (征收) tax on the use of robots in these sectors, and the tax so collected would be spent on training jobless people so that they could be employed. Although the bill has not been passed because of opposition, it reflects the changing social reality.","The opponents to the bill think the robot tax will have a negative impact on enterprises’ innovation capacity and job market competition, which raises a valid question: How to strike a balance between job protection and enterprises’ innovation capacity?","To begin with, European countries should not pass laws like the United Kingdom’s Red Flag Act of 1865, which throttled the auto industry’s development by imposing excessive restrictions on the movement of mechanically propelled (驱动) vehicles on roads. The robot tax bill, similarly, represents the clash between conservative thoughts and the innovative spirit.","In a recent interview with Quartz news website, Microsoft founder Bill Gates said he agreed with the idea of levying tax on enterprises employing robots so that the revenue can be used to train unemployed workers. It will be a bad thing, Gates said, if people’s fear of innovation outweighs their passion, because it will prevent the robot industry from developing in a positive direction. Therefore, collecting tax is better than banning the development of some robot projects.","But since the robot industry is still in its inceptive (开始的) stage, it is too early to impose a tax on the use of robots in certain sectors; it will restrain research and development of robotics, and thus innovation.","The use of robots will help adjust the labor structure, instead of wiping out jobs. The industrial trend is to use robots to produce more commodities and offer more services, and liberate humans from hard labor, so that more people can focus on more important jobs, such as education and medical care, which require human qualities. In this sense, the use of robots will help make human labor more valuable and structured.","When it comes to the public sector workforce, there is good reason to think that AI will do more to change jobs, than replace jobs, particularly in the next two decades. Part of this is via this augmentation (增加) of existing jobs, rather than substitution. Another way jobs can change is via redeployment, where freeing the workforce from mundane (枯燥的), “robotic” tasks allows people to pursue other more valuable roles (many of which have yet to be created).","People’s fears over the use of robots are, to a large extent, based on their imagination. The overall loss resulting from restricting the use of robots or banning them on the basis of imagination will far outweigh the gain. (682 words)."],"questions":[{"n":16,"stem":"What is the possible problem caused by the wide application of AI?","options":{"A":"Only workers on factory floors will be replaced.","B":"The number of jobless people will be dwindled.","C":"It may incur social stability across the world.","D":"Wealth distribution will be balanced between capitalists and common people."},"answer":"C","answerText":"It may incur social stability across the world."},{"n":17,"stem":"Which of the following words can best express the meaning of “throttle” in Paragraph 6?","options":{"A":"Inspire","B":"Encourage.","C":"Accelerate.","D":"Prevent."},"answer":"D","answerText":"Prevent."},{"n":18,"stem":"What is the author’s intention of referring to the United Kingdom’s Red Flag Act of 1865?","options":{"A":"The excessive protection of jobs will have a negative impact on development.","B":"Too many mechanically propelled vehicles on roads will cause serious traffic problems.","C":"Heavy tax should be levied on the innovation industry.","D":"Conservative thoughts cannot be reconciled with innovative spirit."},"answer":"A","answerText":"The excessive protection of jobs will have a negative impact on development."},{"n":19,"stem":"Which of the following statements is NOT the way to change jobs?","options":{"A":"By creating more jobs.","B":"By allowing people to take more important roles.","C":"By replacing positions in jobs.","D":"By freeing people from dull tasks."},"answer":"C","answerText":"By replacing positions in jobs."},{"n":20,"stem":"Which of the following statements reflects the author’s attitude toward the use of robots?","options":{"A":"The use of robots will restrain research and innovation.","B":"The use of robots will help make human labor more valued.","C":"The use of robots is widely accepted in all sectors.","D":"The use of robots is largely based on people’s imagination."},"answer":"B","answerText":"The use of robots will help make human labor more valued."}]}]};
 const $ = id => document.getElementById(id);
 const LETTERS = "ABCDEFGHIJKLMNO";
-let mode = "reading";
-let round = null;
+let mode = "reading";          /* 题型 */
+let studyMode = "memorize";    /* memorize | quiz */
+let round = null;              /* 自测轮次 */
+let mem = null;                /* 背答案状态 */
 let timerInt = null;
+let autoTimer = null;
+
+/* ---------- 不熟标记（存本机） ---------- */
+const WEAK_KEY = "englishFinalQuizWeakV1";
+let weakSet = new Set();
+try{ weakSet = new Set(JSON.parse(localStorage.getItem(WEAK_KEY) || "[]")); }catch(e){}
+function saveWeak(){ try{ localStorage.setItem(WEAK_KEY, JSON.stringify([...weakSet])); }catch(e){} }
+function toggleWeak(id){
+  if(weakSet.has(id)) weakSet.delete(id); else weakSet.add(id);
+  saveWeak();
+}
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function shuffle(arr){
@@ -130,7 +575,6 @@ function shuffle(arr){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-/* 打乱后保证和原顺序、上一轮顺序都不同，免得看起来没打乱 */
 function shuffledOptions(texts, prevKey){
   const origKey = texts.join("\u0001");
   let out = shuffle(texts), tries = 0;
@@ -138,90 +582,6 @@ function shuffledOptions(texts, prevKey){
   return out;
 }
 function fmtTime(sec){return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");}
-
-function unitOptions(){
-  const sel = $("unitSel");
-  let opts = [];
-  if(mode==="reading"){
-    opts.push(["random","随机一篇"]);
-    DATA.reading.forEach(r=>opts.push([String(r.n),"Passage "+r.n+(r.title?" · "+r.title.split(" — ")[0]:"")]));
-  }else if(mode==="cloze"){
-    opts.push(["random","随机一套"]);
-    DATA.cloze.forEach(c=>opts.push([String(c.n),"第 "+c.n+" 套"]));
-  }else if(mode==="translation"){
-    opts.push(["all","全部 10 篇（随机顺序）"],["random","随机一篇"]);
-    DATA.translation.forEach(t=>opts.push([String(t.n),"第 "+t.n+" 篇"]));
-  }else{
-    opts.push(["random","随机抽一类一套"]);
-  }
-  sel.innerHTML = opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
-}
-
-function pickUnit(type, selVal){
-  const pool = DATA[type];
-  if(selVal==="random" || selVal==="all" || !selVal) return pool[Math.floor(Math.random()*pool.length)];
-  return pool.find(u=>String(u.n)===selVal) || pool[0];
-}
-
-function buildItems(type, unit, onlyLabels, prevOrders){
-  prevOrders = prevOrders || {};
-  let items = [];
-  if(type==="reading"){
-    items = unit.questions.map(q=>({
-      kind:"choice", label:`Passage ${unit.n} · 第 ${q.n} 题`, stem:q.stem,
-      options:shuffledOptions(Object.values(q.options), prevOrders[q.n]),
-      correct:q.answerText, key:q.n
-    }));
-  }else if(type==="cloze"){
-    const words = Object.values(unit.options);
-    items = Object.keys(unit.answers).map(k=>{
-      const blank = Number(k);
-      return {
-        kind:"choice", words:true, blank,
-        label:`选词填空第 ${unit.n} 套 · 第 ${unit.origNums[blank-1]} 空`,
-        stem:`选一个词填入第 ${unit.origNums[blank-1]} 空（词库 15 个词，每词只用一次）：`,
-        options:shuffledOptions(words, prevOrders[blank]),
-        correct:unit.answers[k], key:blank
-      };
-    });
-  }else{
-    const list = unit; /* translation: array of passages */
-    items = list.map(t=>({kind:"translation", label:`汉译英 · 第 ${t.n} 篇`, zh:t.zh, en:t.en, key:t.n}));
-  }
-  if(onlyLabels) items = items.filter(it=>onlyLabels.includes(it.key));
-  return items;
-}
-
-function startRound(opts){
-  opts = opts || {};
-  let type = opts.type || (mode==="mixed" ? ["reading","cloze","translation"][Math.floor(Math.random()*3)] : mode);
-  let unit, baseUsed = new Set(opts.baseUsed || []);
-  if(opts.unit){ unit = opts.unit; }
-  else if(type==="translation"){
-    const v = mode==="translation" ? $("unitSel").value : "random";
-    unit = v==="all" ? shuffle(DATA.translation) : [pickUnit("translation", v)];
-  }else{
-    unit = pickUnit(type, mode===type ? $("unitSel").value : "random");
-  }
-  const items = buildItems(type, unit, opts.onlyLabels, opts.prevOrders);
-  round = {type, unit, items, idx:0, right:0, wrong:[], answered:false,
-           results:{}, baseUsed, t0:Date.now(), finished:false};
-  clearInterval(timerInt);
-  timerInt = setInterval(tick, 500); tick();
-  renderContext();
-  renderQuestion();
-  window.scrollTo({top:0});
-}
-
-function tick(){
-  if(!round) return;
-  const sec = Math.floor((Date.now()-round.t0)/1000);
-  const total = round.items.length;
-  const done = Math.min(round.idx + (round.answered?1:0), total);
-  $("status").textContent = `第 ${Math.min(round.idx+1,total)} / ${total} 题 · 已答对 ${round.right} · 用时 ${fmtTime(sec)}`;
-  $("progBar").style.width = (total? done/total*100 : 0) + "%";
-}
-
 function passageHTML(paras, title){
   let h = title ? `<h2>${esc(title)}</h2>` : "";
   for(const p of paras){
@@ -237,6 +597,252 @@ function passageHTML(paras, title){
   return h;
 }
 
+/* ================= 背答案 ================= */
+function memItems(){
+  if(mode==="reading"){
+    const items = [];
+    DATA.reading.forEach(r=>r.questions.forEach(q=>items.push({
+      id:`r${r.n}-${q.n}`, passage:r, q,
+      label:`Passage ${r.n} · 第 ${q.n} 题`
+    })));
+    return items;
+  }
+  if(mode==="cloze") return DATA.cloze.map(c=>({id:`c${c.n}`, set:c, label:`选词填空第 ${c.n} 套`}));
+  return DATA.translation.map(t=>({id:`t${t.n}`, t, label:`汉译英 · 第 ${t.n} 篇`}));
+}
+function memStartIndex(items){
+  const v = $("unitSel").value;
+  if(v==="all" || !v) return 0;
+  if(v==="random"){
+    if(mode==="reading") return Math.floor(Math.random()*10)*5;
+    return Math.floor(Math.random()*items.length);
+  }
+  const n = Number(v);
+  const i = items.findIndex(it =>
+    (mode==="reading" && it.passage.n===n) ||
+    (mode==="cloze" && it.set.n===n) ||
+    (mode==="translation" && it.t.n===n));
+  return i<0 ? 0 : i;
+}
+function startMemorize(startIdx){
+  clearInterval(timerInt); clearTimeout(autoTimer);
+  const items = memItems();
+  mem = {items, idx:(startIdx!==undefined ? startIdx : memStartIndex(items)),
+         hidden:false, onlyWeak:false, sheet:false};
+  renderMemorize();
+}
+function memVisibleItems(){
+  return mem.onlyWeak ? mem.items.filter(it=>weakSet.has(it.id)) : mem.items;
+}
+function memCurrent(){
+  const vis = memVisibleItems();
+  if(!vis.length) return null;
+  if(mem.idx >= vis.length) mem.idx = 0;
+  if(mem.idx < 0) mem.idx = vis.length-1;
+  return vis[mem.idx];
+}
+function weakCountInType(){ return mem.items.filter(it=>weakSet.has(it.id)).length; }
+
+function renderMemorize(){
+  const box = $("context"), qbox = $("question");
+  if(mem.sheet){ renderSheet(); return; }
+  const it = memCurrent();
+  const vis = memVisibleItems();
+  $("status").textContent = it
+    ? `第 ${mem.idx+1} / ${vis.length} ${mode==="reading"?"题":mode==="cloze"?"套":"篇"}${mem.onlyWeak?"（只刷不熟）":""} · 不熟 ${weakCountInType()}`
+    : `不熟 ${weakCountInType()}`;
+  $("progBar").style.width = vis.length ? ((mem.idx+1)/vis.length*100)+"%" : "0%";
+  if(!it){
+    box.innerHTML = "";
+    qbox.innerHTML = `<div class="stem">还没有标记不熟的。</div>
+      <p class="hint">背的时候点「标记不熟」，之后就能只刷这些。</p>
+      <div class="row"><button type="button" class="btn primary" id="allBtn">回到全部</button></div>`;
+    $("allBtn").addEventListener("click", ()=>{ mem.onlyWeak=false; mem.idx=0; renderMemorize(); });
+    return;
+  }
+  const isWeak = weakSet.has(it.id);
+  const nav = `<div class="row nav-row">
+      <button type="button" class="btn" id="prevBtn">← 上一${mode==="reading"?"题":mode==="cloze"?"套":"篇"}</button>
+      <button type="button" class="btn" id="hideBtn">${mem.hidden?"显示":"遮住"}</button>
+      <button type="button" class="btn${isWeak?" weak-on":""}" id="weakBtn">${isWeak?"已标不熟":"标不熟"}</button>
+      ${weakCountInType()?`<button type="button" class="btn" id="onlyWeakBtn">${mem.onlyWeak?"刷全部":"只刷不熟"}</button>`:""}
+      <button type="button" class="btn primary" id="nextBtn">下一${mode==="reading"?"题":mode==="cloze"?"套":"篇"} →</button>
+    </div>`;
+
+  if(mode==="reading"){
+    const r = it.passage, q = it.q;
+    box.innerHTML = `<details class="card"><summary>Passage ${r.n} 原文（背答案时可不看）</summary>
+      <div class="passage">${passageHTML(r.paras, r.title)}</div></details>`;
+    const seq = r.questions.map((qq,i)=>{
+      const cur = qq.n===q.n;
+      const ch = mem.hidden ? "?" : qq.answer;
+      return cur ? `<span class="cur">${ch}</span>` : `<span>${ch}</span>`;
+    }).join("");
+    const opts = Object.entries(q.options).map(([letter,text])=>{
+      const isAns = letter===q.answer;
+      if(mem.hidden) return `<div class="opt"><span class="letter">${letter}</span><span>${esc(text)}</span></div>`;
+      return `<div class="opt${isAns?" right":" dim"}"><span class="letter">${letter}</span><span>${esc(text)}${isAns?" ✓":""}</span></div>`;
+    }).join("");
+    qbox.innerHTML = `
+      <div class="meta">${esc(it.label)}${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <div class="seq"><span class="seq-label">Passage ${r.n} 答案串</span><span>${seq}</span></div>
+      <div class="stem">${esc(q.stem)}</div>
+      <div class="opts">${opts}</div>
+      ${mem.hidden?"":`<div class="answer-line">记住：<b>${q.answer}. ${esc(q.answerText)}</b></div>`}
+      ${nav}`;
+  }else if(mode==="cloze"){
+    box.innerHTML = "";
+    const c = it.set;
+    const paras = c.paras.map(para=>{
+      const html = esc(para).replace(/@@(\d+)@@/g,(m,n)=>{
+        const blank = Number(n), orig = c.origNums[blank-1];
+        if(mem.hidden) return `<span class="blank current"><sup>${orig}</sup>?</span>`;
+        return `<span class="filled"><sup>${orig}</sup>${esc(c.answers[String(blank)])}</span>`;
+      });
+      return `<p>${html}</p>`;
+    }).join("");
+    const chips = Object.keys(c.answers).map(k=>{
+      const blank = Number(k);
+      return `<span class="chip">${c.origNums[blank-1]}. ${mem.hidden?"?":esc(c.answers[k])} <span class="orig">(${mem.hidden?"?":c.answerLetters[k]})</span></span>`;
+    }).join("");
+    qbox.innerHTML = `
+      <div class="meta">${esc(it.label)} · 答案已填入原文，记词在句中的位置${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <div class="passage tall">${paras}</div>
+      <div class="chips">${chips}</div>
+      ${nav}`;
+  }else{
+    box.innerHTML = "";
+    qbox.innerHTML = `
+      <div class="meta">${esc(it.label)} · 中英对照背${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <p class="zh">${esc(it.t.zh)}</p>
+      ${mem.hidden
+        ? `<div class="ref hint">英文已遮住，先在心里默译，再点「显示答案」对照。</div>`
+        : `<div class="ref">${esc(it.t.en)}</div>`}
+      ${nav}`;
+  }
+  $("prevBtn").addEventListener("click", ()=>memMove(-1));
+  $("nextBtn").addEventListener("click", ()=>memMove(1));
+  $("hideBtn").addEventListener("click", ()=>{ mem.hidden=!mem.hidden; renderMemorize(); });
+  $("weakBtn").addEventListener("click", ()=>{ toggleWeak(it.id); buzz(); renderMemorize(); });
+  const ow = $("onlyWeakBtn");
+  if(ow) ow.addEventListener("click", ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); });
+}
+function memMove(d){
+  const vis = memVisibleItems();
+  if(!vis.length) return;
+  mem.idx = (mem.idx + d + vis.length) % vis.length;
+  renderMemorize();
+  animateCard(d);
+}
+
+function renderSheet(){
+  $("context").innerHTML = "";
+  $("status").textContent = "答案速记表";
+  $("progBar").style.width = "0%";
+  let h = `<div class="meta">答案速记表 · 点任意一行跳过去背</div><div class="sheet">`;
+  if(mode==="reading"){
+    DATA.reading.forEach(r=>{
+      h += `<h3>Passage ${r.n}${r.title?" · "+esc(r.title.split(" — ")[0]):""}
+            <span class="seq-inline">${r.questions.map(q=>q.answer).join("")}</span></h3>`;
+      r.questions.forEach(q=>{
+        const id = `r${r.n}-${q.n}`;
+        h += `<button type="button" class="sheet-row" data-jump="${id}">${q.n}. <b>${q.answer}. ${esc(q.answerText)}</b>
+              <span class="hint">${esc(q.stem.slice(0,60))}…</span>${weakSet.has(id)?'<span class="weak-badge">不熟</span>':""}</button>`;
+      });
+    });
+  }else if(mode==="cloze"){
+    DATA.cloze.forEach(c=>{
+      h += `<h3>第 ${c.n} 套 <span class="seq-inline">${Object.keys(c.answers).map(k=>c.answerLetters[k]).join("")}</span></h3>`;
+      h += `<button type="button" class="sheet-row" data-jump="c${c.n}">` +
+        Object.keys(c.answers).map(k=>`${c.origNums[Number(k)-1]}.<b>${esc(c.answers[k])}</b>`).join("　") +
+        (weakSet.has(`c${c.n}`)?'<span class="weak-badge">不熟</span>':"") + `</button>`;
+    });
+  }else{
+    DATA.translation.forEach(t=>{
+      const first = t.en.split(/(?<=[.!?])\s/)[0];
+      h += `<button type="button" class="sheet-row" data-jump="t${t.n}">第 ${t.n} 篇：
+            <span class="hint">${esc(t.zh.slice(0,36))}…</span><br><b>${esc(first)}</b>
+            ${weakSet.has(`t${t.n}`)?'<span class="weak-badge">不熟</span>':""}</button>`;
+    });
+  }
+  h += `</div><div class="row"><button type="button" class="btn primary" id="backBtn">返回背题</button></div>`;
+  $("question").innerHTML = h;
+  $("backBtn").addEventListener("click", ()=>{ mem.sheet=false; renderMemorize(); });
+  document.querySelectorAll("[data-jump]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = mem.items.findIndex(it=>it.id===btn.dataset.jump);
+      mem.sheet = false; mem.onlyWeak = false;
+      if(i>=0) mem.idx = i;
+      renderMemorize();
+      window.scrollTo({top:0});
+    });
+  });
+}
+
+/* ================= 自测刷题 ================= */
+function pickUnit(type, selVal){
+  const pool = DATA[type];
+  if(selVal==="random" || selVal==="all" || !selVal) return pool[Math.floor(Math.random()*pool.length)];
+  return pool.find(u=>String(u.n)===selVal) || pool[0];
+}
+function buildItems(type, unit, onlyLabels, prevOrders){
+  prevOrders = prevOrders || {};
+  const original = $("orderSel").value === "original";
+  let items = [];
+  if(type==="reading"){
+    items = unit.questions.map(q=>({
+      kind:"choice", label:`Passage ${unit.n} · 第 ${q.n} 题`, stem:q.stem,
+      options: original ? Object.values(q.options)
+                        : shuffledOptions(Object.values(q.options), prevOrders[q.n]),
+      correct:q.answerText, key:q.n
+    }));
+  }else if(type==="cloze"){
+    const words = Object.values(unit.options);
+    items = Object.keys(unit.answers).map(k=>{
+      const blank = Number(k);
+      return {
+        kind:"choice", words:true, blank,
+        label:`选词填空第 ${unit.n} 套 · 第 ${unit.origNums[blank-1]} 空`,
+        stem:`选一个词填入第 ${unit.origNums[blank-1]} 空（词库 15 个词，每词只用一次）：`,
+        options: original ? words.slice() : shuffledOptions(words, prevOrders[blank]),
+        correct:unit.answers[k], key:blank
+      };
+    });
+  }else{
+    items = unit.map(t=>({kind:"translation", label:`汉译英 · 第 ${t.n} 篇`, zh:t.zh, en:t.en, key:t.n}));
+  }
+  if(onlyLabels) items = items.filter(it=>onlyLabels.includes(it.key));
+  return items;
+}
+function startRound(opts){
+  opts = opts || {};
+  clearTimeout(autoTimer);
+  let type = opts.type || (mode==="mixed" ? ["reading","cloze","translation"][Math.floor(Math.random()*3)] : mode);
+  let unit, baseUsed = new Set(opts.baseUsed || []);
+  if(opts.unit){ unit = opts.unit; }
+  else if(type==="translation"){
+    const v = mode==="translation" ? $("unitSel").value : "random";
+    unit = v==="all" ? shuffle(DATA.translation) : [pickUnit("translation", v)];
+  }else{
+    unit = pickUnit(type, mode===type ? $("unitSel").value : "random");
+  }
+  const items = buildItems(type, unit, opts.onlyLabels, opts.prevOrders);
+  round = {type, unit, items, idx:0, right:0, wrong:[], answered:false,
+           results:{}, baseUsed, t0:Date.now(), finished:false, id:Math.random()};
+  clearInterval(timerInt);
+  timerInt = setInterval(tick, 500); tick();
+  renderContext();
+  renderQuestion();
+  window.scrollTo({top:0});
+}
+function tick(){
+  if(!round || studyMode!=="quiz") return;
+  const sec = Math.floor((Date.now()-round.t0)/1000);
+  const total = round.items.length;
+  const done = Math.min(round.idx + (round.answered?1:0), total);
+  $("status").textContent = `第 ${Math.min(round.idx+1,total)} / ${total} 题 · 已答对 ${round.right} · 用时 ${fmtTime(sec)}`;
+  $("progBar").style.width = (total? done/total*100 : 0) + "%";
+}
 function clozeContextHTML(){
   const unit = round.unit, cur = round.items[round.idx];
   return unit.paras.map(para=>{
@@ -250,7 +856,6 @@ function clozeContextHTML(){
     return `<p>${html}</p>`;
   }).join("");
 }
-
 function renderContext(){
   const box = $("context");
   if(round.type==="reading"){
@@ -271,14 +876,11 @@ function refreshClozeContext(){
     pb.scrollTop = top;
   }
 }
-
 function usedWords(){
-  /* 选词：已答空的正确答案 + 重练时其余空的正确答案，标为已用 */
   const used = new Set(round.baseUsed);
   Object.values(round.results).forEach(r=>used.add(r.correct));
   return used;
 }
-
 function renderQuestion(){
   const qbox = $("question");
   if(round.idx >= round.items.length){ renderEnd(); return; }
@@ -306,11 +908,11 @@ function renderQuestion(){
         <div class="ref">${esc(it.en)}</div>
         <div class="row">
           <button type="button" class="btn primary" id="masterBtn">已掌握</button>
-          <button type="button" class="btn" id="weakBtn">还不熟</button>
+          <button type="button" class="btn" id="weakBtn2">还不熟</button>
         </div>`;
       $("revealBtn").disabled = true;
       $("masterBtn").addEventListener("click", ()=>markTranslation(true));
-      $("weakBtn").addEventListener("click", ()=>markTranslation(false));
+      $("weakBtn2").addEventListener("click", ()=>markTranslation(false));
     });
     tick();
     return;
@@ -323,7 +925,7 @@ function renderQuestion(){
       ${isUsed?'<span class="used">已用</span>':""}</button>`;
   }).join("");
   qbox.innerHTML = `
-    <div class="meta">${esc(it.label)} · 选项已随机打乱</div>
+    <div class="meta">${esc(it.label)} · ${$("orderSel").value==="original"?"选项原顺序":"选项已随机打乱"}</div>
     <div class="stem">${esc(it.stem)}</div>
     <div class="opts${it.words?" words":""}">${optsHTML}</div>
     <div class="feedback" id="feedback" aria-live="polite"></div>`;
@@ -332,7 +934,6 @@ function renderQuestion(){
   });
   tick();
 }
-
 function pick(i){
   if(!round || round.answered || round.finished) return;
   const it = round.items[round.idx];
@@ -340,7 +941,7 @@ function pick(i){
   round.answered = true;
   const chosen = it.options[i];
   const ok = chosen === it.correct;
-  if(ok) round.right++;
+  if(ok){ round.right++; buzz(); }
   else round.wrong.push(it);
   if(round.type==="cloze") round.results[it.blank] = {correct:it.correct, ok};
   const correctIdx = it.options.indexOf(it.correct);
@@ -351,15 +952,20 @@ function pick(i){
   });
   refreshClozeContext();
   const last = round.idx === round.items.length-1;
+  const fast = ok && $("fastChk").checked && !last;
   $("feedback").innerHTML =
-    (ok ? `<span class="ok">答对了</span>`
+    (ok ? `<span class="ok">答对了${fast?"，自动下一题…":""}</span>`
         : `<span class="bad">答错了</span><span>正确答案是 ${LETTERS[correctIdx]}. ${esc(it.correct)}</span>`) +
     `<button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题"}</button>`;
   $("nextBtn").addEventListener("click", next);
-  $("nextBtn").focus({preventScroll:true});
+  if(fast){
+    const rid = round.id, ridx = round.idx;
+    autoTimer = setTimeout(()=>{ if(round && round.id===rid && round.idx===ridx && studyMode==="quiz") next(); }, 650);
+  }else{
+    $("nextBtn").focus({preventScroll:true});
+  }
   tick();
 }
-
 function markTranslation(mastered){
   if(round.answered) return;
   round.answered = true;
@@ -367,14 +973,13 @@ function markTranslation(mastered){
   if(mastered) round.right++; else round.wrong.push(it);
   next();
 }
-
 function next(){
+  clearTimeout(autoTimer);
   round.idx++;
   if(round.idx >= round.items.length) renderEnd();
-  else { renderQuestion(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else { renderQuestion(); animateCard(1); }
   tick();
 }
-
 function renderEnd(){
   round.finished = true;
   clearInterval(timerInt);
@@ -399,7 +1004,7 @@ function renderEnd(){
     <div class="hint">用时 ${fmtTime(sec)}</div>
     ${wrongHTML}
     <div class="row">
-      ${round.wrong.length?'<button type="button" class="btn primary" id="retryBtn">错题重练（选项重新打乱）</button>':""}
+      ${round.wrong.length?'<button type="button" class="btn primary" id="retryBtn">错题重练</button>':""}
       <button type="button" class="btn${round.wrong.length?"":" primary"}" id="againBtn">再来一轮随机</button>
     </div>`;
   const retry = $("retryBtn");
@@ -423,18 +1028,85 @@ function renderEnd(){
   });
 }
 
-document.querySelectorAll(".tabs button").forEach(btn=>{
+/* ================= 顶部控件 ================= */
+function unitOptions(){
+  const sel = $("unitSel");
+  let opts = [];
+  if(studyMode==="memorize"){
+    if(mode==="reading"){
+      opts.push(["all","从 Passage 1 开始（全部 50 题）"],["random","随机一篇开始"]);
+      DATA.reading.forEach(r=>opts.push([String(r.n),"从 Passage "+r.n+" 开始"]));
+    }else if(mode==="cloze"){
+      opts.push(["all","从第 1 套开始（全部 10 套）"],["random","随机一套开始"]);
+      DATA.cloze.forEach(c=>opts.push([String(c.n),"从第 "+c.n+" 套开始"]));
+    }else{
+      opts.push(["all","从第 1 篇开始（全部 10 篇）"],["random","随机一篇开始"]);
+      DATA.translation.forEach(t=>opts.push([String(t.n),"从第 "+t.n+" 篇开始"]));
+    }
+  }else{
+    if(mode==="reading"){
+      opts.push(["random","随机一篇"]);
+      DATA.reading.forEach(r=>opts.push([String(r.n),"Passage "+r.n+(r.title?" · "+r.title.split(" — ")[0]:"")]));
+    }else if(mode==="cloze"){
+      opts.push(["random","随机一套"]);
+      DATA.cloze.forEach(c=>opts.push([String(c.n),"第 "+c.n+" 套"]));
+    }else if(mode==="translation"){
+      opts.push(["all","全部 10 篇（随机顺序）"],["random","随机一篇"]);
+      DATA.translation.forEach(t=>opts.push([String(t.n),"第 "+t.n+" 篇"]));
+    }else{
+      opts.push(["random","随机抽一类一套"]);
+    }
+  }
+  sel.innerHTML = opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
+  $("startBtn").textContent = studyMode==="memorize" ? "开始背" : "开始刷题";
+  $("sheetBtn").hidden = studyMode!=="memorize";
+  const showOrder = studyMode==="quiz" && mode!=="translation";
+  $("orderSel").hidden = !showOrder;
+  $("fastWrap").hidden = studyMode!=="quiz";
+  document.querySelector('[data-mode="mixed"]').hidden = studyMode==="memorize";
+}
+function startCurrent(){
+  document.body.classList.toggle("quiz", studyMode==="quiz");
+  if(studyMode==="memorize") startMemorize();
+  else startRound();
+}
+document.querySelectorAll("[data-study]").forEach(btn=>{
   btn.addEventListener("click", ()=>{
-    mode = btn.dataset.mode;
-    document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
+    studyMode = btn.dataset.study;
+    document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
+    if(studyMode==="memorize" && mode==="mixed"){
+      mode = "reading";
+      document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
+    }
     unitOptions();
-    startRound();
+    startCurrent();
+    requestAnimationFrame(moveIndicators);
   });
 });
-$("startBtn").addEventListener("click", ()=>startRound());
+document.querySelectorAll("#typeTabs button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    mode = btn.dataset.mode;
+    document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
+    unitOptions();
+    startCurrent();
+    requestAnimationFrame(moveIndicators);
+  });
+});
+$("startBtn").addEventListener("click", startCurrent);
+$("sheetBtn").addEventListener("click", ()=>{ if(mem){ mem.sheet=true; renderMemorize(); window.scrollTo({top:0}); } });
+$("orderSel").addEventListener("change", ()=>{ if(studyMode==="quiz") startRound(); });
+
 document.addEventListener("keydown", e=>{
-  if(!round || round.answered || round.finished) return;
   if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if(studyMode==="memorize"){
+    if(!mem || mem.sheet) return;
+    if(e.key==="ArrowRight") memMove(1);
+    else if(e.key==="ArrowLeft") memMove(-1);
+    else if(e.key===" "){ e.preventDefault(); mem.hidden=!mem.hidden; renderMemorize(); }
+    else if(e.key==="f" || e.key==="F"){ const it=memCurrent(); if(it){ toggleWeak(it.id); renderMemorize(); } }
+    return;
+  }
+  if(!round || round.answered || round.finished) return;
   const it = round.items[round.idx];
   if(!it || it.kind!=="choice") return;
   let i = -1;
@@ -446,13 +1118,102 @@ document.addEventListener("keydown", e=>{
   }
 });
 
-const initMode = new URLSearchParams(location.search).get("mode");
-if(["reading","cloze","translation","mixed"].includes(initMode)){
-  mode = initMode;
-  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
+
+/* ===== 液态玻璃交互：滑动指示器 / 高光跟随 / 滑动翻题 ===== */
+function moveIndicators(){
+  document.querySelectorAll(".tabs").forEach(nav=>{
+    const ind = nav.querySelector(".seg-ind");
+    const active = nav.querySelector('button[aria-pressed="true"]:not([hidden])');
+    if(!ind || !active) return;
+    ind.classList.add("moving");
+    ind.style.width = active.offsetWidth + "px";
+    ind.style.transform = `translateX(${active.offsetLeft}px)`;
+    clearTimeout(ind._mt); ind._mt = setTimeout(()=>ind.classList.remove("moving"), 320);
+  });
 }
+window.addEventListener("resize", moveIndicators);
+let lightRaf = null;
+const finePointer = window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+document.addEventListener("pointermove", e=>{
+  if(!finePointer || lightRaf) return;
+  lightRaf = requestAnimationFrame(()=>{
+    lightRaf = null;
+    const el = e.target.closest && e.target.closest(".card,.tabs");
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", ((e.clientX-r.left)/r.width*100)+"%");
+    el.style.setProperty("--my", ((e.clientY-r.top)/r.height*100)+"%");
+  });
+}, {passive:true});
+function animateCard(dir){
+  const q = $("question");
+  if(!q || !q.animate) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  q.animate(
+    [{transform:`translateX(${dir*26}px) scale(.992)`,opacity:.35},
+     {transform:"translateX(0) scale(1)",opacity:1}],
+    {duration:380, easing:"cubic-bezier(.22,1.4,.36,1)"});
+}
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
+/* 浮动工具栏移到 body 层，避免被题目卡的 transform 困住 */
+let navSyncing = false;
+function syncFloatingNav(){
+  if(navSyncing) return; navSyncing = true;
+  const inner = $("question").querySelector(".nav-row");
+  if(inner){
+    document.querySelectorAll("body > .nav-row").forEach(n=>n.remove());
+    document.body.appendChild(inner);
+  } else if(studyMode==="quiz"){
+    document.querySelectorAll("body > .nav-row").forEach(n=>n.remove());
+  }
+  navSyncing = false;
+}
+new MutationObserver(syncFloatingNav).observe($("question"), {childList:true});
+let drag = null, suppressClick = false;
+const qEl = $("question");
+qEl.addEventListener("pointerdown", e=>{
+  if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)) return;
+  drag = {x:e.clientX, y:e.clientY, dx:0, active:false};
+}, {passive:true});
+qEl.addEventListener("pointermove", e=>{
+  if(!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if(!drag.active){
+    if(Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)*1.4) return;
+    drag.active = true;
+  }
+  drag.dx = dx;
+  qEl.classList.add("dragging");
+  qEl.style.transition = "none";
+  qEl.style.transform = `translateX(${dx*0.62}px) rotate(${dx*0.008}deg) scale(${1-Math.min(Math.abs(dx)/2600,.03)})`;
+}, {passive:true});
+function endDrag(){
+  if(!drag) return;
+  const dx = drag.dx, wasActive = drag.active;
+  drag = null;
+  qEl.classList.remove("dragging");
+  qEl.style.transition = "transform .55s cubic-bezier(.34,1.45,.64,1)";
+  qEl.style.transform = "";
+  if(!wasActive) return;
+  suppressClick = true; setTimeout(()=>suppressClick=false, 80);
+  if(Math.abs(dx) < 72) return;
+  if(studyMode==="memorize" && mem && !mem.sheet) memMove(dx<0 ? 1 : -1);
+  else if(studyMode==="quiz" && round && round.answered && dx<0) next();
+}
+qEl.addEventListener("pointerup", endDrag, {passive:true});
+qEl.addEventListener("pointercancel", endDrag, {passive:true});
+qEl.addEventListener("click", e=>{ if(suppressClick){ e.stopPropagation(); e.preventDefault(); } }, true);
+
+const params = new URLSearchParams(location.search);
+const initMode = params.get("mode");
+if(["reading","cloze","translation","mixed"].includes(initMode)) mode = initMode;
+if(params.get("study")==="quiz") studyMode = "quiz";
+if(studyMode==="memorize" && mode==="mixed") mode = "reading";
+document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.study===studyMode)));
+document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
 unitOptions();
-startRound();
+startCurrent();
+requestAnimationFrame(moveIndicators);
 </script>
 </body>
 </html>
