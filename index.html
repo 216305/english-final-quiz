@@ -508,6 +508,37 @@ header{display:block}
     -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);
     mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
 }
+
+/* ===== 续背/智能复习/分享 ===== */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  z-index:60;max-width:min(92vw,460px);padding:11px 18px;border-radius:999px;text-align:center;
+  font-size:14px;font-weight:600;color:var(--ink);opacity:0;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.52));
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 16px 36px rgba(0,0,0,.20),inset 0 1px 0 #fff;
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.45,.64,1)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:linear-gradient(145deg,rgba(72,72,74,.82),rgba(44,44,46,.66));
+  border-color:rgba(255,255,255,.28);color:#fff}}
+.review-badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(0,0,0,.10);color:var(--ink);vertical-align:2px}
+@media (prefers-color-scheme:dark){.review-badge{background:rgba(255,255,255,.18);color:#fff}}
+
+/* ===== 竞速感 ===== */
+.streak-chip{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;
+  background:linear-gradient(145deg,#48484A,#1C1C1C);color:#fff;vertical-align:2px;letter-spacing:.02em}
+.speed-chip{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;
+  background:rgba(0,0,0,.08);color:var(--ink);vertical-align:2px;font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){.speed-chip{background:rgba(255,255,255,.16);color:#fff}}
+@keyframes streakPop{0%{transform:scale(.6)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+.streak-pop{display:inline-block;animation:streakPop .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes raceStripes{from{background-position:0 0}to{background-position:28px 0}}
+body.hot .progress i{background-image:repeating-linear-gradient(115deg,#1C1C1C 0 14px,#636366 14px 28px);
+  background-size:28px 100%;animation:raceStripes .45s linear infinite}
+#question.hot{box-shadow:0 22px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.9)}
+.feedback .ok{font-weight:800}
+.rank-big{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+@media (prefers-reduced-motion:reduce){.streak-pop,body.hot .progress i{animation:none}}
 </style>
 </head>
 <body>
@@ -535,6 +566,8 @@ header{display:block}
   <select id="unitSel"></select>
   <button type="button" class="btn primary" id="startBtn">开始背</button>
   <button type="button" class="btn" id="sheetBtn">速记表</button>
+  <button type="button" class="btn" id="shareBtn">分享</button>
+  <button type="button" class="btn" id="raceBtn" hidden>60秒竞速</button>
   <select id="orderSel" aria-label="选项顺序" hidden>
     <option value="shuffle" selected>选项打乱</option>
     <option value="original">选项原顺序</option>
@@ -548,8 +581,9 @@ header{display:block}
   <section class="card" id="question"></section>
 </main>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <footer>
-  背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。标记「不熟」的会存下来，可只刷不熟。<br>
+  背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。进度会自动保存，关掉再打开回到原地；标「不熟」和自测答错的自动进智能复习队列，连续答对两次移出。<br>
   题目与答案按三份题库原文（选词第 4 套原题号 26–35）。单文件、不用联网，手机电脑双击就能打开。手机左右滑翻题；键盘：←/→ 翻题，空格遮住/显示，F 标记不熟；自测时按 A–D 或 1–4 选。
 </footer>
 </div>
@@ -572,8 +606,57 @@ let weakSet = new Set();
 try{ weakSet = new Set(JSON.parse(localStorage.getItem(WEAK_KEY) || "[]")); }catch(e){}
 function saveWeak(){ try{ localStorage.setItem(WEAK_KEY, JSON.stringify([...weakSet])); }catch(e){} }
 function toggleWeak(id){
-  if(weakSet.has(id)) weakSet.delete(id); else weakSet.add(id);
+  if(weakSet.has(id)){ weakSet.delete(id); delete reviewState[id]; saveReview(); }
+  else { weakSet.add(id); reviewAdd(id); }
   saveWeak();
+}
+
+/* ---------- 续背状态 + 智能复习队列（存本机） ---------- */
+const STATE_KEY = "englishFinalQuizStateV2";
+const REVIEW_KEY = "englishFinalQuizReviewV1";
+let savedState = {};
+try{ savedState = JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); }catch(e){}
+let reviewState = {};
+try{ reviewState = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}"); }catch(e){}
+function saveReview(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); }catch(e){} }
+function saveState(){
+  try{
+    const cur = (studyMode==="memorize" && mem && memCurrent()) ? memCurrent().id : null;
+    const pos = Object.assign({}, savedState.pos || {});
+    if(cur) pos[mode] = cur;
+    const hiddenByMode = Object.assign({}, savedState.hiddenByMode || {});
+    if(mem) hiddenByMode[mode] = !!mem.hidden;
+    savedState = {studyMode, mode, pos, hiddenByMode,
+      order: $("orderSel") ? $("orderSel").value : savedState.order,
+      fast: $("fastChk") ? $("fastChk").checked : savedState.fast,
+      quiz: (studyMode==="quiz" && round && !round.finished)
+        ? {type:round.type, unitN:(round.unit && round.unit.n) || null, idx:round.idx}
+        : savedState.quiz,
+      at:Date.now()};
+    localStorage.setItem(STATE_KEY, JSON.stringify(savedState));
+  }catch(e){}
+}
+function reviewAdd(id){
+  if(!id) return;
+  const r = reviewState[id] || {streak:0, wrong:0};
+  r.streak = 0; r.wrong = (r.wrong||0)+1; r.at = Date.now();
+  reviewState[id] = r; saveReview();
+}
+function reviewCorrect(id){
+  if(!id || !reviewState[id]) return;
+  reviewState[id].streak = (reviewState[id].streak||0)+1;
+  reviewState[id].at = Date.now();
+  if(reviewState[id].streak >= 2){ delete reviewState[id]; weakSet.delete(id); saveWeak(); }
+  saveReview();
+}
+function inReview(id){ return weakSet.has(id) || !!reviewState[id]; }
+function reviewCountFor(items){ return items.filter(it=>inReview(it.id)).length; }
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast"); if(!el) return;
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 2600);
 }
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -631,15 +714,20 @@ function memStartIndex(items){
     (mode==="translation" && it.t.n===n));
   return i<0 ? 0 : i;
 }
-function startMemorize(startIdx){
+function startMemorize(startIdx, resume){
   clearInterval(timerInt); clearTimeout(autoTimer);
   const items = memItems();
-  mem = {items, idx:(startIdx!==undefined ? startIdx : memStartIndex(items)),
-         hidden:false, onlyWeak:false, sheet:false};
+  let idx = startIdx!==undefined ? startIdx : memStartIndex(items);
+  if(resume && savedState.pos && savedState.pos[mode]){
+    const i = items.findIndex(it=>it.id===savedState.pos[mode]);
+    if(i>=0) idx = i;
+  }
+  mem = {items, idx, hidden: resume ? !!(savedState.hiddenByMode||{})[mode] : false,
+         onlyWeak:false, sheet:false, t0:Date.now(), moved:0};
   renderMemorize();
 }
 function memVisibleItems(){
-  return mem.onlyWeak ? mem.items.filter(it=>weakSet.has(it.id)) : mem.items;
+  return mem.onlyWeak ? mem.items.filter(it=>inReview(it.id)) : mem.items;
 }
 function memCurrent(){
   const vis = memVisibleItems();
@@ -648,7 +736,13 @@ function memCurrent(){
   if(mem.idx < 0) mem.idx = vis.length-1;
   return vis[mem.idx];
 }
-function weakCountInType(){ return mem.items.filter(it=>weakSet.has(it.id)).length; }
+function weakCountInType(){ return reviewCountFor(mem.items); }
+function memSpeedChip(){
+  if(!mem || (mem.moved||0) < 3) return "";
+  const min = Math.max((Date.now()-mem.t0)/60000, 0.05);
+  const rate = Math.round(mem.moved/min);
+  return `<span class="speed-chip">已刷 ${mem.moved} · ${rate} 题/分</span>`;
+}
 
 function renderMemorize(){
   const box = $("context"), qbox = $("question");
@@ -656,13 +750,14 @@ function renderMemorize(){
   const it = memCurrent();
   const vis = memVisibleItems();
   $("status").textContent = it
-    ? `第 ${mem.idx+1} / ${vis.length} ${mode==="reading"?"题":mode==="cloze"?"套":"篇"}${mem.onlyWeak?"（只刷不熟）":""} · 不熟 ${weakCountInType()}`
-    : `不熟 ${weakCountInType()}`;
+    ? `第 ${mem.idx+1} / ${vis.length} ${mode==="reading"?"题":mode==="cloze"?"套":"篇"}${mem.onlyWeak?"（智能复习）":""} · 待复习 ${weakCountInType()}`
+    : `待复习 ${weakCountInType()}`;
+  saveState();
   $("progBar").style.width = vis.length ? ((mem.idx+1)/vis.length*100)+"%" : "0%";
   if(!it){
     box.innerHTML = "";
-    qbox.innerHTML = `<div class="stem">还没有标记不熟的。</div>
-      <p class="hint">背的时候点「标记不熟」，之后就能只刷这些。</p>
+    qbox.innerHTML = `<div class="stem">复习队列是空的。</div>
+      <p class="hint">标「不熟」或自测答错的会自动进队列，之后点「智能复习」集中刷。</p>
       <div class="row"><button type="button" class="btn primary" id="allBtn">回到全部</button></div>`;
     $("allBtn").addEventListener("click", ()=>{ mem.onlyWeak=false; mem.idx=0; renderMemorize(); });
     return;
@@ -672,7 +767,7 @@ function renderMemorize(){
       <button type="button" class="btn" id="prevBtn">← 上一${mode==="reading"?"题":mode==="cloze"?"套":"篇"}</button>
       <button type="button" class="btn" id="hideBtn">${mem.hidden?"显示":"遮住"}</button>
       <button type="button" class="btn${isWeak?" weak-on":""}" id="weakBtn">${isWeak?"已标不熟":"标不熟"}</button>
-      ${weakCountInType()?`<button type="button" class="btn" id="onlyWeakBtn">${mem.onlyWeak?"刷全部":"只刷不熟"}</button>`:""}
+      ${weakCountInType()?`<button type="button" class="btn" id="onlyWeakBtn">${mem.onlyWeak?"刷全部":"智能复习"+weakCountInType()}</button>`:""}
       <button type="button" class="btn primary" id="nextBtn">下一${mode==="reading"?"题":mode==="cloze"?"套":"篇"} →</button>
     </div>`;
 
@@ -691,7 +786,7 @@ function renderMemorize(){
       return `<div class="opt${isAns?" right":" dim"}"><span class="letter">${letter}</span><span>${esc(text)}${isAns?" ✓":""}</span></div>`;
     }).join("");
     qbox.innerHTML = `
-      <div class="meta">${esc(it.label)}${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <div class="meta">${esc(it.label)}${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
       <div class="seq"><span class="seq-label">Passage ${r.n} 答案串</span><span>${seq}</span></div>
       <div class="stem">${esc(q.stem)}</div>
       <div class="opts">${opts}</div>
@@ -713,14 +808,14 @@ function renderMemorize(){
       return `<span class="chip">${c.origNums[blank-1]}. ${mem.hidden?"?":esc(c.answers[k])} <span class="orig">(${mem.hidden?"?":c.answerLetters[k]})</span></span>`;
     }).join("");
     qbox.innerHTML = `
-      <div class="meta">${esc(it.label)} · 答案已填入原文，记词在句中的位置${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <div class="meta">${esc(it.label)} · 答案已填入原文，记词在句中的位置${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
       <div class="passage tall">${paras}</div>
       <div class="chips">${chips}</div>
       ${nav}`;
   }else{
     box.innerHTML = "";
     qbox.innerHTML = `
-      <div class="meta">${esc(it.label)} · 中英对照背${isWeak?'<span class="weak-badge">不熟</span>':""}</div>
+      <div class="meta">${esc(it.label)} · 中英对照背${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
       <p class="zh">${esc(it.t.zh)}</p>
       ${mem.hidden
         ? `<div class="ref hint">英文已遮住，先在心里默译，再点「显示答案」对照。</div>`
@@ -737,6 +832,7 @@ function renderMemorize(){
 function memMove(d){
   const vis = memVisibleItems();
   if(!vis.length) return;
+  if(d>0) mem.moved = (mem.moved||0)+1;
   mem.idx = (mem.idx + d + vis.length) % vis.length;
   renderMemorize();
   animateCard(d);
@@ -754,7 +850,7 @@ function renderSheet(){
       r.questions.forEach(q=>{
         const id = `r${r.n}-${q.n}`;
         h += `<button type="button" class="sheet-row" data-jump="${id}">${q.n}. <b>${q.answer}. ${esc(q.answerText)}</b>
-              <span class="hint">${esc(q.stem.slice(0,60))}…</span>${weakSet.has(id)?'<span class="weak-badge">不熟</span>':""}</button>`;
+              <span class="hint">${esc(q.stem.slice(0,60))}…</span>${weakSet.has(id)?'<span class="review-badge">待复习</span>':""}</button>`;
       });
     });
   }else if(mode==="cloze"){
@@ -762,14 +858,14 @@ function renderSheet(){
       h += `<h3>第 ${c.n} 套 <span class="seq-inline">${Object.keys(c.answers).map(k=>c.answerLetters[k]).join("")}</span></h3>`;
       h += `<button type="button" class="sheet-row" data-jump="c${c.n}">` +
         Object.keys(c.answers).map(k=>`${c.origNums[Number(k)-1]}.<b>${esc(c.answers[k])}</b>`).join("　") +
-        (weakSet.has(`c${c.n}`)?'<span class="weak-badge">不熟</span>':"") + `</button>`;
+        (weakSet.has(`c${c.n}`)?'<span class="review-badge">待复习</span>':"") + `</button>`;
     });
   }else{
     DATA.translation.forEach(t=>{
       const first = t.en.split(/(?<=[.!?])\s/)[0];
       h += `<button type="button" class="sheet-row" data-jump="t${t.n}">第 ${t.n} 篇：
             <span class="hint">${esc(t.zh.slice(0,36))}…</span><br><b>${esc(first)}</b>
-            ${weakSet.has(`t${t.n}`)?'<span class="weak-badge">不熟</span>':""}</button>`;
+            ${weakSet.has(`t${t.n}`)?'<span class="review-badge">待复习</span>':""}</button>`;
     });
   }
   h += `</div><div class="row"><button type="button" class="btn primary" id="backBtn">返回背题</button></div>`;
@@ -821,6 +917,13 @@ function buildItems(type, unit, onlyLabels, prevOrders){
   if(onlyLabels) items = items.filter(it=>onlyLabels.includes(it.key));
   return items;
 }
+function quizItemId(it){
+  if(it && it.id) return it.id;
+  if(!round) return null;
+  if(round.type==="reading") return `r${round.unit.n}-${it.key}`;
+  if(round.type==="cloze") return `c${round.unit.n}`;
+  return `t${it.key}`;
+}
 function startRound(opts){
   opts = opts || {};
   clearTimeout(autoTimer);
@@ -834,20 +937,53 @@ function startRound(opts){
     unit = pickUnit(type, mode===type ? $("unitSel").value : "random");
   }
   const items = buildItems(type, unit, opts.onlyLabels, opts.prevOrders);
-  round = {type, unit, items, idx:0, right:0, wrong:[], answered:false,
-           results:{}, baseUsed, t0:Date.now(), finished:false, id:Math.random()};
+  round = {type, unit, items, idx:Math.min(opts.restoreIdx||0, Math.max(items.length-1,0)), right:0, wrong:[], answered:false,
+           results:{}, baseUsed, t0:Date.now(), finished:false, id:Math.random(),
+           baseTotal:items.length, streak:0, bestStreak:0, qStart:Date.now(), answeredCount:0};
   clearInterval(timerInt);
   timerInt = setInterval(tick, 500); tick();
   renderContext();
   renderQuestion();
   window.scrollTo({top:0});
 }
+function startRace(){
+  clearTimeout(autoTimer); clearInterval(timerInt);
+  const pool = [];
+  DATA.reading.forEach(r=>r.questions.forEach(q=>pool.push({
+    kind:"choice", id:`r${r.n}-${q.n}`, label:`Passage ${r.n} · 第 ${q.n} 题`, stem:q.stem,
+    options:shuffledOptions(Object.values(q.options)), correct:q.answerText, key:q.n})));
+  DATA.cloze.forEach(c=>Object.keys(c.answers).forEach(k=>{
+    const blank = Number(k);
+    pool.push({kind:"choice", words:true, id:`c${c.n}`, blank,
+      label:`选词第 ${c.n} 套 · 第 ${c.origNums[blank-1]} 空`,
+      stem:`第 ${c.origNums[blank-1]} 空填哪个词？（凭记忆抢答）`,
+      options:shuffledOptions(Object.values(c.options)), correct:c.answers[k], key:blank});
+  }));
+  const items = shuffle(pool);
+  round = {type:"race", unit:null, items, idx:0, right:0, wrong:[], answered:false,
+           results:{}, baseUsed:new Set(), t0:Date.now(), finished:false, id:Math.random(),
+           baseTotal:items.length, streak:0, bestStreak:0, qStart:Date.now(),
+           answeredCount:0, race:true, deadline:Date.now()+60000};
+  document.body.classList.add("quiz");
+  timerInt = setInterval(tick, 200); tick();
+  $("context").innerHTML = "";
+  renderQuestion();
+  window.scrollTo({top:0});
+  toast("60秒竞速开始，答对连击加速！");
+}
 function tick(){
   if(!round || studyMode!=="quiz") return;
+  if(round.race){
+    const left = Math.max(0, Math.ceil((round.deadline-Date.now())/1000));
+    $("status").textContent = `竞速剩余 ${left} 秒 · 答对 ${round.right} · 连对 x${round.streak}`;
+    $("progBar").style.width = (left/60*100) + "%";
+    if(left<=0 && !round.finished) renderEnd();
+    return;
+  }
   const sec = Math.floor((Date.now()-round.t0)/1000);
-  const total = round.items.length;
+  const total = round.baseTotal || round.items.length;
   const done = Math.min(round.idx + (round.answered?1:0), total);
-  $("status").textContent = `第 ${Math.min(round.idx+1,total)} / ${total} 题 · 已答对 ${round.right} · 用时 ${fmtTime(sec)}`;
+  $("status").textContent = `${round.items[round.idx] && round.items[round.idx].retry ? "复习题" : "第 "+Math.min(round.idx+1,total)+" / "+total+" 题"} · 已答对 ${round.right} · 用时 ${fmtTime(sec)}`;
   $("progBar").style.width = (total? done/total*100 : 0) + "%";
 }
 function clozeContextHTML(){
@@ -894,6 +1030,8 @@ function renderQuestion(){
   round.answered = false;
   const it = round.items[round.idx];
   refreshClozeContext();
+  round.qStart = Date.now();
+  saveState();
   if(it.kind==="translation"){
     qbox.innerHTML = `
       <div class="meta">${esc(it.label)} · 先自己写，再看参考译文</div>
@@ -948,8 +1086,23 @@ function pick(i){
   round.answered = true;
   const chosen = it.options[i];
   const ok = chosen === it.correct;
-  if(ok){ round.right++; buzz(); }
-  else round.wrong.push(it);
+  const qid = quizItemId(it);
+  const answerMs = Date.now() - (round.qStart||Date.now());
+  round.answeredCount = (round.answeredCount||0)+1;
+  if(ok){
+    if(!it.retry) round.right++;
+    round.streak = (round.streak||0)+1;
+    round.bestStreak = Math.max(round.bestStreak||0, round.streak);
+    buzz(); reviewCorrect(qid);
+  }else{
+    round.streak = 0;
+    if(!it.retry) round.wrong.push(it);
+    reviewAdd(qid);
+    if(!round.race && round.type==="reading" && (it.retryCount||0) < 2)
+      round.items.push(Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+  }
+  document.body.classList.toggle("hot", round.streak>=3);
+  $("question").classList.toggle("hot", round.streak>=3);
   if(round.type==="cloze") round.results[it.blank] = {correct:it.correct, ok};
   const correctIdx = it.options.indexOf(it.correct);
   document.querySelectorAll("#question .opt").forEach((btn,j)=>{
@@ -959,15 +1112,15 @@ function pick(i){
   });
   refreshClozeContext();
   const last = round.idx === round.items.length-1;
-  const fast = ok && $("fastChk").checked && !last;
+  const fast = ok && (round.race || $("fastChk").checked) && !last;
   $("feedback").innerHTML =
-    (ok ? `<span class="ok">答对了${fast?"，自动下一题…":""}</span>`
-        : `<span class="bad">答错了</span><span>正确答案是 ${LETTERS[correctIdx]}. ${esc(it.correct)}</span>`) +
+    (ok ? `<span class="ok">${answerMs<3000?"闪电答对":answerMs<6000?"疾风答对":"答对了"} ${(answerMs/1000).toFixed(1)}秒${round.streak>=2?` <span class="streak-pop">连对 x${round.streak}</span>`:""}${fast?"，冲下一题…":""}</span>`
+        : `<span class="bad">答错了</span><span>正确答案是 ${LETTERS[correctIdx]}. ${esc(it.correct)}${round.type==="reading"?"，已加入智能复习，稍后重现":"，已加入智能复习"}</span>`) +
     `<button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题"}</button>`;
   $("nextBtn").addEventListener("click", next);
   if(fast){
     const rid = round.id, ridx = round.idx;
-    autoTimer = setTimeout(()=>{ if(round && round.id===rid && round.idx===ridx && studyMode==="quiz") next(); }, 650);
+    autoTimer = setTimeout(()=>{ if(round && round.id===rid && round.idx===ridx && studyMode==="quiz") next(); }, round.race?320:round.streak>=5?340:round.streak>=3?450:650);
   }else{
     $("nextBtn").focus({preventScroll:true});
   }
@@ -977,7 +1130,16 @@ function markTranslation(mastered){
   if(round.answered) return;
   round.answered = true;
   const it = round.items[round.idx];
-  if(mastered) round.right++; else round.wrong.push(it);
+  const qid = quizItemId(it);
+  round.answeredCount = (round.answeredCount||0)+1;
+  if(mastered){ if(!it.retry) round.right++; round.streak=(round.streak||0)+1;
+    round.bestStreak=Math.max(round.bestStreak||0,round.streak); reviewCorrect(qid); }
+  else{ round.streak = 0;
+    if(!it.retry) round.wrong.push(it);
+    reviewAdd(qid);
+    if((it.retryCount||0) < 2)
+      round.items.push(Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+  }
   next();
 }
 function next(){
@@ -987,14 +1149,34 @@ function next(){
   else { renderQuestion(); animateCard(1); }
   tick();
 }
+function speedRank(secPerQ, acc){
+  if(acc>=0.9 && secPerQ<=4) return "S";
+  if(acc>=0.8 && secPerQ<=7) return "A";
+  if(acc>=0.6 && secPerQ<=12) return "B";
+  return "C";
+}
 function renderEnd(){
   round.finished = true;
   clearInterval(timerInt);
+  document.body.classList.remove("hot");
+  $("question").classList.remove("hot");
   const sec = Math.floor((Date.now()-round.t0)/1000);
-  const total = round.items.length;
-  $("status").textContent = `本轮完成 · 用时 ${fmtTime(sec)}`;
+  const total = round.baseTotal || round.items.length;
+  $("status").textContent = round.race ? `竞速结束 · 答对 ${round.right} 题` : `本轮完成 · 用时 ${fmtTime(sec)}`;
   $("progBar").style.width = "100%";
   refreshClozeContext();
+  let raceHTML = "";
+  if(round.race){
+    const acc = round.answeredCount ? round.right/round.answeredCount : 0;
+    let best = 0;
+    try{ best = Number(localStorage.getItem("englishFinalQuizRaceBest")||0); }catch(e){}
+    const isRecord = round.right > best;
+    if(isRecord){ best = round.right;
+      try{ localStorage.setItem("englishFinalQuizRaceBest", String(best)); }catch(e){} }
+    raceHTML = `<div class="rank-big">${round.right} 题</div>
+      <div class="hint">60秒竞速 · 正确率 ${Math.round(acc*100)}% · 最高连对 x${round.bestStreak||0}
+      · 本机最佳 ${best} 题${isRecord?" · 新纪录！":""}</div>`;
+  }
   let wrongHTML = "";
   if(round.wrong.length){
     wrongHTML = `<p>错题（${round.wrong.length}）：</p><ul class="wronglist">` +
@@ -1005,14 +1187,17 @@ function renderEnd(){
   }else{
     wrongHTML = `<p class="feedback"><span class="ok">全对，这一轮拿下了。</span></p>`;
   }
+  const accAll = round.answeredCount ? round.right/Math.max(round.answeredCount,1) : 0;
+  const secPerQ = round.answeredCount ? sec/round.answeredCount : sec;
   $("question").innerHTML = `
-    <div class="meta">本轮结果</div>
-    <div class="score-big">${round.right} / ${total} ${round.type==="translation"?"已掌握":"答对"}</div>
-    <div class="hint">用时 ${fmtTime(sec)}</div>
+    <div class="meta">${round.race?"竞速结果":"本轮结果"}</div>
+    ${round.race ? raceHTML : `<div class="score-big">${round.right} / ${total} ${round.type==="translation"?"已掌握":"答对"}</div>
+    <div class="hint">用时 ${fmtTime(sec)} · 平均 ${secPerQ.toFixed(1)} 秒/题 · 最高连对 x${round.bestStreak||0}
+    · 速度评级 ${speedRank(secPerQ, accAll)}${round.wrong.length?" · 错题已自动进入智能复习队列，连续答对两次移出":""}</div>`}
     ${wrongHTML}
     <div class="row">
-      ${round.wrong.length?'<button type="button" class="btn primary" id="retryBtn">错题重练</button>':""}
-      <button type="button" class="btn${round.wrong.length?"":" primary"}" id="againBtn">再来一轮随机</button>
+      ${round.wrong.length && !round.race?'<button type="button" class="btn primary" id="retryBtn">错题重练</button>':""}
+      <button type="button" class="btn${round.wrong.length && !round.race?"":" primary"}" id="againBtn">${round.race?"再来一局竞速":"再来一轮随机"}</button>
     </div>`;
   const retry = $("retryBtn");
   if(retry) retry.addEventListener("click", ()=>{
@@ -1030,7 +1215,8 @@ function renderEnd(){
                 prevOrders, baseUsed});
   });
   $("againBtn").addEventListener("click", ()=>{
-    if(mode==="mixed") startRound();
+    if(round.race) startRace();
+    else if(mode==="mixed") startRound();
     else { $("unitSel").value = mode==="translation" ? "all" : "random"; startRound(); }
   });
 }
@@ -1070,12 +1256,15 @@ function unitOptions(){
   const showOrder = studyMode==="quiz" && mode!=="translation";
   $("orderSel").hidden = !showOrder;
   $("fastWrap").hidden = studyMode!=="quiz";
+  $("raceBtn").hidden = studyMode!=="quiz";
   document.querySelector('[data-mode="mixed"]').hidden = studyMode==="memorize";
 }
-function startCurrent(){
+function startCurrent(resume){
+  document.body.classList.remove("hot");
   document.body.classList.toggle("quiz", studyMode==="quiz");
-  if(studyMode==="memorize") startMemorize();
+  if(studyMode==="memorize") startMemorize(undefined, resume);
   else startRound();
+  saveState();
 }
 document.querySelectorAll("[data-study]").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -1086,7 +1275,7 @@ document.querySelectorAll("[data-study]").forEach(btn=>{
       document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
     }
     unitOptions();
-    startCurrent();
+    startCurrent(true);
     requestAnimationFrame(moveIndicators);
   });
 });
@@ -1095,13 +1284,35 @@ document.querySelectorAll("#typeTabs button").forEach(btn=>{
     mode = btn.dataset.mode;
     document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
     unitOptions();
-    startCurrent();
+    startCurrent(true);
     requestAnimationFrame(moveIndicators);
   });
 });
-$("startBtn").addEventListener("click", startCurrent);
+$("startBtn").addEventListener("click", ()=>startCurrent(false));
+$("raceBtn").addEventListener("click", startRace);
 $("sheetBtn").addEventListener("click", ()=>{ if(mem){ mem.sheet=true; renderMemorize(); window.scrollTo({top:0}); } });
-$("orderSel").addEventListener("change", ()=>{ if(studyMode==="quiz") startRound(); });
+$("orderSel").addEventListener("change", ()=>{ saveState(); if(studyMode==="quiz") startRound(); });
+$("fastChk").addEventListener("change", saveState);
+
+$("shareBtn").addEventListener("click", async ()=>{
+  const url = "https://216305.github.io/english-final-quiz/";
+  const text = "英语期末自测：考试原题原答案，阅读50题·选词100空·汉译英10篇，先背答案再自测刷题。";
+  if(navigator.share){
+    try{ await navigator.share({title:"英语期末自测 · 背答案刷题", text, url}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  const full = text + " " + url;
+  try{ await navigator.clipboard.writeText(full); toast("分享文案已复制，粘贴到微信/QQ就行"); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = full; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let okCopy = false;
+    try{ okCopy = document.execCommand("copy"); }catch(err){}
+    ta.remove();
+    toast(okCopy ? "分享文案已复制，粘贴到微信/QQ就行" : "复制失败，链接是 " + url);
+  }
+});
 
 document.addEventListener("keydown", e=>{
   if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
@@ -1213,13 +1424,31 @@ qEl.addEventListener("click", e=>{ if(suppressClick){ e.stopPropagation(); e.pre
 
 const params = new URLSearchParams(location.search);
 const initMode = params.get("mode");
+const hadSaved = !!(savedState && savedState.at);
+if(!initMode && !params.get("study") && hadSaved){
+  if(["reading","cloze","translation","mixed"].includes(savedState.mode)) mode = savedState.mode;
+  if(savedState.studyMode==="quiz" || savedState.studyMode==="memorize") studyMode = savedState.studyMode;
+}
 if(["reading","cloze","translation","mixed"].includes(initMode)) mode = initMode;
 if(params.get("study")==="quiz") studyMode = "quiz";
 if(studyMode==="memorize" && mode==="mixed") mode = "reading";
 document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.study===studyMode)));
 document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
 unitOptions();
-startCurrent();
+if(savedState.order) $("orderSel").value = savedState.order;
+if(savedState.fast !== undefined) $("fastChk").checked = !!savedState.fast;
+if(studyMode==="quiz" && hadSaved && savedState.quiz && savedState.quiz.type && !params.get("study")){
+  document.body.classList.add("quiz");
+  const q = savedState.quiz;
+  let unit;
+  if(q.type==="translation") unit = q.unitN ? DATA.translation.filter(x=>x.n===q.unitN) : [DATA.translation[0]];
+  else unit = DATA[q.type].find(u=>u.n===q.unitN) || DATA[q.type][0];
+  startRound({type:q.type, unit, restoreIdx:Math.min(q.idx||0, 99)});
+  toast("已回到上次刷题进度");
+}else{
+  startCurrent(hadSaved && !initMode);
+  if(hadSaved && savedState.pos && savedState.pos[mode]) toast("已回到上次背到的位置");
+}
 requestAnimationFrame(moveIndicators);
 </script>
 </body>
