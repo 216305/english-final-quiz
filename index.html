@@ -539,6 +539,32 @@ body.hot .progress i{background-image:repeating-linear-gradient(115deg,#1C1C1C 0
 .feedback .ok{font-weight:800}
 .rank-big{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
 @media (prefers-reduced-motion:reduce){.streak-pop,body.hot .progress i{animation:none}}
+
+/* ===== 手机标签防截断 ===== */
+@media (max-width:680px){
+  .wrap{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  .bar{gap:5px;padding:6px}
+  .bar select{font-size:13px;padding:7px 8px}
+  .bar .btn{font-size:13px;padding:7px 9px;white-space:nowrap}
+  .nav-row{gap:2px;padding:5px;width:calc(100% - 14px)}
+  .nav-row .btn{flex:1 1 0;min-width:0;font-size:14px;padding:11px 1px;
+    white-space:nowrap;overflow:visible;text-overflow:clip}
+  .nav-row .btn.primary{flex:1.15 1 0}
+  .stem{font-size:17px;line-height:1.45;margin-bottom:8px}
+  .opt{font-size:14.5px;padding:8px 11px;line-height:1.4}
+  .opts{gap:7px}
+  .card{padding:12px}
+  .seq{padding:6px 10px;margin-bottom:8px}
+  details.card summary{padding:8px 13px}
+  .tabs button{min-height:38px}
+  .bar select,.bar .btn{min-height:36px}
+  .tabs button{white-space:nowrap}
+  #status{white-space:nowrap}
+}
+@media (max-width:380px){
+  .nav-row .btn{font-size:13px}
+  .bar .btn{padding:7px 7px}
+}
 </style>
 </head>
 <body>
@@ -764,11 +790,11 @@ function renderMemorize(){
   }
   const isWeak = weakSet.has(it.id);
   const nav = `<div class="row nav-row">
-      <button type="button" class="btn" id="prevBtn">← 上一${mode==="reading"?"题":mode==="cloze"?"套":"篇"}</button>
+      <button type="button" class="btn" id="prevBtn">← 上${mode==="reading"?"题":mode==="cloze"?"套":"篇"}</button>
       <button type="button" class="btn" id="hideBtn">${mem.hidden?"显示":"遮住"}</button>
       <button type="button" class="btn${isWeak?" weak-on":""}" id="weakBtn">${isWeak?"已标不熟":"标不熟"}</button>
-      ${weakCountInType()?`<button type="button" class="btn" id="onlyWeakBtn">${mem.onlyWeak?"刷全部":"智能复习"+weakCountInType()}</button>`:""}
-      <button type="button" class="btn primary" id="nextBtn">下一${mode==="reading"?"题":mode==="cloze"?"套":"篇"} →</button>
+      ${weakCountInType()?`<button type="button" class="btn" id="onlyWeakBtn">${mem.onlyWeak?"刷全部":"复习"+weakCountInType()}</button>`:""}
+      <button type="button" class="btn primary" id="nextBtn">下${mode==="reading"?"题":mode==="cloze"?"套":"篇"} →</button>
     </div>`;
 
   if(mode==="reading"){
@@ -1227,14 +1253,14 @@ function unitOptions(){
   let opts = [];
   if(studyMode==="memorize"){
     if(mode==="reading"){
-      opts.push(["all","从 Passage 1 开始（全部 50 题）"],["random","随机一篇开始"]);
-      DATA.reading.forEach(r=>opts.push([String(r.n),"从 Passage "+r.n+" 开始"]));
+      opts.push(["all","全部 50 题"],["random","随机一篇"]);
+      DATA.reading.forEach(r=>opts.push([String(r.n),"Passage "+r.n+" 起"]));
     }else if(mode==="cloze"){
-      opts.push(["all","从第 1 套开始（全部 10 套）"],["random","随机一套开始"]);
-      DATA.cloze.forEach(c=>opts.push([String(c.n),"从第 "+c.n+" 套开始"]));
+      opts.push(["all","全部 10 套"],["random","随机一套"]);
+      DATA.cloze.forEach(c=>opts.push([String(c.n),"第 "+c.n+" 套起"]));
     }else{
-      opts.push(["all","从第 1 篇开始（全部 10 篇）"],["random","随机一篇开始"]);
-      DATA.translation.forEach(t=>opts.push([String(t.n),"从第 "+t.n+" 篇开始"]));
+      opts.push(["all","全部 10 篇"],["random","随机一篇"]);
+      DATA.translation.forEach(t=>opts.push([String(t.n),"第 "+t.n+" 篇起"]));
     }
   }else{
     if(mode==="reading"){
