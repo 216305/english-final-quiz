@@ -565,6 +565,7 @@ body.hot .progress i{background-image:repeating-linear-gradient(115deg,#1C1C1C 0
   .nav-row .btn{font-size:13px}
   .bar .btn{padding:7px 7px}
 }
+.tri-row{margin-top:10px}.tri-row .btn{flex:1}
 </style>
 </head>
 <body>
@@ -594,6 +595,7 @@ body.hot .progress i{background-image:repeating-linear-gradient(115deg,#1C1C1C 0
   <button type="button" class="btn primary" id="startBtn">开始背</button>
   <button type="button" class="btn" id="sheetBtn">速记表</button>
   <button type="button" class="btn" id="shareBtn">分享</button>
+  <button type="button" class="btn" id="backupBtn">进度码</button>
   <button type="button" class="btn" id="raceBtn" hidden>60秒竞速</button>
   <select id="orderSel" aria-label="选项顺序" hidden>
     <option value="shuffle" selected>选项打乱</option>
@@ -685,10 +687,21 @@ function reviewAdd(id){
 }
 function reviewCorrect(id){
   if(!id || !reviewState[id]) return;
-  reviewState[id].streak = (reviewState[id].streak||0)+1;
-  reviewState[id].at = Date.now();
-  if(reviewState[id].streak >= 2){ delete reviewState[id]; weakSet.delete(id); saveWeak(); }
+  const r = reviewState[id];
+  r.streak = (r.streak||0)+1; r.at = Date.now();
+  if(!r.firstOkAt) r.firstOkAt = Date.now();
+  if((r.streak >= 2 && Date.now()-r.firstOkAt >= 15*60*1000) || r.streak >= 3){ delete reviewState[id]; weakSet.delete(id); saveWeak(); }
   saveReview();
+}
+function reviewFuzzy(id){
+  if(!id || reviewState[id]) return;
+  reviewState[id] = {streak:0, wrong:0, fuzzy:true, at:Date.now()}; saveReview();
+}
+function setTriState(id, state){
+  if(state==="unknown"){ weakSet.add(id); reviewAdd(id); }
+  else if(state==="fuzzy"){ weakSet.add(id); reviewFuzzy(id); if(reviewState[id]) reviewState[id].streak=0; saveReview(); }
+  else { weakSet.delete(id); if(!(reviewState[id] && reviewState[id].wrong>0)) delete reviewState[id]; saveReview(); }
+  saveWeak();
 }
 function inReview(id){ return weakSet.has(id) || !!reviewState[id]; }
 function reviewCountFor(items){ return items.filter(it=>inReview(it.id)).length; }
@@ -806,7 +819,12 @@ function renderMemorize(){
     return;
   }
   const isWeak = weakSet.has(it.id);
-  const nav = `<div class="row nav-row">
+  const tri = `<div class="row tri-row">
+      <button type="button" class="btn" data-tri="unknown">不会</button>
+      <button type="button" class="btn" data-tri="fuzzy">模糊</button>
+      <button type="button" class="btn" data-tri="remembered">记住</button>
+    </div>`;
+  const nav = tri + `<div class="row nav-row">
       <button type="button" class="btn" id="prevBtn">← 上${mode==="reading"?"题":mode==="cloze"?"套":mode==="listening"?"节":"篇"}</button>
       <button type="button" class="btn" id="hideBtn">${mem.hidden?"显示":"遮住"}</button>
       <button type="button" class="btn${isWeak?" weak-on":""}" id="weakBtn">${isWeak?"已标不熟":"标不熟"}</button>
@@ -838,8 +856,8 @@ function renderMemorize(){
   }else if(mode==="listening"){
     box.innerHTML = "";
     const x = it.x;
-    const seq = mem.hidden ? "?".repeat(x.ans.length) : x.ans;
-    const chips = [...seq].map((ch,i)=>`<span class="chip">${i+1}. <b>${ch}</b></span>`).join("");
+    const seq = (mem.hidden ? "?".repeat(x.ans.length) : x.ans).replace(/(.{5})/g,"$1 ").trim();
+    const chips = [...seq.replace(/ /g,"")].map((ch,i)=>`<span class="chip">${i+1}. <b>${ch}</b></span>`).join("");
     qbox.innerHTML = `
       <div class="meta">${esc(it.label)} · ${x.n} 题 · 音频 ${x.dur}${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
       <div class="seq"><span class="seq-label">答案串</span><span>${seq}</span></div>
@@ -882,6 +900,11 @@ function renderMemorize(){
   $("nextBtn").addEventListener("click", ()=>memMove(1));
   $("hideBtn").addEventListener("click", ()=>{ mem.hidden=!mem.hidden; renderMemorize(); });
   $("weakBtn").addEventListener("click", ()=>{ toggleWeak(it.id); buzz(); renderMemorize(); });
+  document.querySelectorAll("[data-tri]").forEach(b=>b.addEventListener("click", ()=>{
+    setTriState(it.id, b.dataset.tri); buzz();
+    toast(b.dataset.tri==="remembered"?"已记为记住":b.dataset.tri==="fuzzy"?"已记为模糊，进复习队列":"已记为不会，进复习队列");
+    if(b.dataset.tri==="remembered") memMove(1); else renderMemorize();
+  }));
   const ow = $("onlyWeakBtn");
   if(ow) ow.addEventListener("click", ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); });
 }
@@ -1156,13 +1179,15 @@ function pick(i){
     if(!it.retry) round.right++;
     round.streak = (round.streak||0)+1;
     round.bestStreak = Math.max(round.bestStreak||0, round.streak);
-    buzz(); reviewCorrect(qid);
+    buzz(); reviewCorrect(qid); if(!round.race && answerMs<30000 && answerMs>(round.type==="reading"?15000:8000)) reviewFuzzy(qid);
   }else{
     round.streak = 0;
     if(!it.retry) round.wrong.push(it);
     reviewAdd(qid);
-    if(!round.race && round.type==="reading" && (it.retryCount||0) < 2)
-      round.items.push(Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+    if(!round.race && round.type==="reading" && (it.retryCount||0) < 2){
+      const at = Math.min(round.items.length, round.idx+6);
+      round.items.splice(at, 0, Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+    }
   }
   document.body.classList.toggle("hot", round.streak>=3);
   $("question").classList.toggle("hot", round.streak>=3);
@@ -1179,7 +1204,10 @@ function pick(i){
   $("feedback").innerHTML =
     (ok ? `<span class="ok">${answerMs<3000?"闪电答对":answerMs<6000?"疾风答对":"答对了"} ${(answerMs/1000).toFixed(1)}秒${round.streak>=2?` <span class="streak-pop">连对 x${round.streak}</span>`:""}${fast?"，冲下一题…":""}</span>`
         : `<span class="bad">答错了</span><span>正确答案是 ${LETTERS[correctIdx]}. ${esc(it.correct)}${round.type==="reading"?"，已加入智能复习，稍后重现":"，已加入智能复习"}</span>`) +
+    (ok && !round.race ? `<button type="button" class="btn" id="guessBtn">蒙的，标不熟</button>` : "") +
     `<button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题"}</button>`;
+  const gb = $("guessBtn");
+  if(gb) gb.addEventListener("click", ()=>{ clearTimeout(autoTimer); weakSet.add(qid); saveWeak(); reviewAdd(qid); gb.disabled=true; gb.textContent="已标不熟"; });
   $("nextBtn").addEventListener("click", next);
   if(fast){
     const rid = round.id, ridx = round.idx;
@@ -1488,6 +1516,47 @@ function endDrag(){
 qEl.addEventListener("pointerup", endDrag, {passive:true});
 qEl.addEventListener("pointercancel", endDrag, {passive:true});
 qEl.addEventListener("click", e=>{ if(suppressClick){ e.stopPropagation(); e.preventDefault(); } }, true);
+
+function allItemIds(){
+  const ids=[];
+  DATA.reading.forEach(r=>r.questions.forEach(q=>ids.push(`r${r.n}-${q.n}`)));
+  DATA.cloze.forEach(c=>ids.push(`c${c.n}`));
+  DATA.translation.forEach(t=>ids.push(`t${t.n}`));
+  LISTENING.forEach(x=>ids.push(`l${x.unit}${x.sec}`));
+  return ids;
+}
+function progressCode(){
+  const ids=allItemIds(), bytes=new Uint8Array(Math.ceil(ids.length/4));
+  ids.forEach((id,i)=>{ const v=inReview(id)?(weakSet.has(id)?1:2):0; bytes[i>>2]|=v<<((i&3)*2); });
+  let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return "EQ1."+btoa(bin);
+}
+function restoreCode(code){
+  if(!code || !code.startsWith("EQ1.")) return false;
+  try{
+    const bin=atob(code.slice(4)), ids=allItemIds();
+    weakSet=new Set(); reviewState={};
+    ids.forEach((id,i)=>{ const v=(bin.charCodeAt(i>>2)>>((i&3)*2))&3;
+      if(v===1){ weakSet.add(id); reviewState[id]={streak:0,wrong:1,at:Date.now()}; }
+      else if(v===2){ reviewState[id]={streak:0,wrong:0,fuzzy:true,at:Date.now()}; } });
+    saveWeak(); saveReview(); return true;
+  }catch(e){ return false; }
+}
+$("backupBtn").addEventListener("click", async ()=>{
+  const code=progressCode();
+  const input=prompt("进度码（复制保存，换手机/清缓存后粘贴恢复；直接点确定=复制当前进度码）", code);
+  if(input===null) return;
+  if(input.trim()===code){
+    try{ await navigator.clipboard.writeText(code); toast("进度码已复制"); }
+    catch(e){
+      const ta=document.createElement("textarea"); ta.value=code; document.body.appendChild(ta);
+      ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
+      ta.remove(); toast(ok?"进度码已复制":"复制失败，长按上面的码手动复制");
+    }
+  }else if(restoreCode(input.trim())){ toast("进度已恢复"); location.reload(); }
+  else toast("进度码不对，没恢复");
+});
+if(/MicroMessenger/.test(navigator.userAgent)) setTimeout(()=>toast("微信里进度可能丢，建议用浏览器打开，或定期存进度码"), 800);
 
 const params = new URLSearchParams(location.search);
 const initMode = params.get("mode");
