@@ -501,6 +501,7 @@ header{display:block}
   .tabs-row .tabs.study{flex:0.85 1 0}
   .tabs-row #typeTabs{flex:1.45 1 0}
   body.quiz .bar{flex-wrap:wrap}
+  body.quiz #typeTabs button{font-size:12.5px;padding:7px 1px}
   body.quiz .bar #unitSel{flex:1 1 150px}
   body.quiz .bar #orderSel{flex:1 1 110px}
   body.quiz .bar .check{flex:1 1 auto;display:flex;align-items:center;gap:6px;justify-content:center}
@@ -970,6 +971,10 @@ function renderSheet(){
 
 /* ================= 自测刷题 ================= */
 function pickUnit(type, selVal){
+  if(type==="listening"){
+    if(selVal==="random" || selVal==="all" || !selVal) return LISTENING[Math.floor(Math.random()*LISTENING.length)];
+    return LISTENING[Number(selVal)] || LISTENING[0];
+  }
   const pool = DATA[type];
   if(selVal==="random" || selVal==="all" || !selVal) return pool[Math.floor(Math.random()*pool.length)];
   return pool.find(u=>String(u.n)===selVal) || pool[0];
@@ -997,6 +1002,13 @@ function buildItems(type, unit, onlyLabels, prevOrders){
         correct:unit.answers[k], key:blank
       };
     });
+  }else if(type==="listening"){
+    items = unit.ans.split("").map((ch,i)=>({
+      kind:"choice", id:`l${unit.unit}${unit.sec}`,
+      label:`听力 Unit ${unit.unit} Part D · Section ${unit.sec} · 第 ${i+1} 题`,
+      stem:`第 ${i+1} 题的答案是哪个？（凭记忆盲点，或先打开 i学 听这一节）`,
+      options:["A","B","C","D"], correct:ch, key:i+1
+    }));
   }else{
     items = unit.map(t=>({kind:"translation", label:`汉译英 · 第 ${t.n} 篇`, zh:t.zh, en:t.en, key:t.n}));
   }
@@ -1093,6 +1105,8 @@ function renderContext(){
   }else if(round.type==="cloze"){
     box.innerHTML = `<details class="card" open><summary>选词填空第 ${round.unit.n} 套原文（当前空已标黄）</summary>
       <div class="passage" id="passageBox">${clozeContextHTML()}</div></details>`;
+  }else if(round.type==="listening"){
+    box.innerHTML = `<div class="card"><div class="meta">Unit ${round.unit.unit} Part D · Section ${round.unit.sec} · ${round.unit.n} 题 · 音频 ${round.unit.dur}</div><p><a href="${round.unit.url}" target="_blank" rel="noopener">打开 i学 这一节听音频</a>，听完回来逐题盲点核对。</p></div>`;
   }else{
     box.innerHTML = "";
   }
@@ -1156,7 +1170,7 @@ function renderQuestion(){
       ${isUsed?'<span class="used">已用</span>':""}</button>`;
   }).join("");
   qbox.innerHTML = `
-    <div class="meta">${esc(it.label)} · ${$("orderSel").value==="original"?"选项原顺序":"选项已随机打乱"}</div>
+    <div class="meta">${esc(it.label)} · ${round.type==="listening"?"盲点核对":$("orderSel").value==="original"?"选项原顺序":"选项已随机打乱"}</div>
     <div class="stem">${esc(it.stem)}</div>
     <div class="opts${it.words?" words":""}">${optsHTML}</div>
     <div class="feedback" id="feedback" aria-live="polite"></div>`;
@@ -1340,6 +1354,9 @@ function unitOptions(){
     }else if(mode==="translation"){
       opts.push(["all","全部 10 篇（随机顺序）"],["random","随机一篇"]);
       DATA.translation.forEach(t=>opts.push([String(t.n),"第 "+t.n+" 篇"]));
+    }else if(mode==="listening"){
+      opts.push(["random","随机一节"]);
+      LISTENING.forEach((x,i)=>opts.push([String(i),`Unit ${x.unit} Section ${x.sec}`]));
     }else{
       opts.push(["random","随机抽一类一套"]);
     }
@@ -1347,12 +1364,11 @@ function unitOptions(){
   sel.innerHTML = opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
   $("startBtn").textContent = studyMode==="memorize" ? "开始背" : "开始刷题";
   $("sheetBtn").hidden = studyMode!=="memorize";
-  const showOrder = studyMode==="quiz" && mode!=="translation";
+  const showOrder = studyMode==="quiz" && mode!=="translation" && mode!=="listening";
   $("orderSel").hidden = !showOrder;
   $("fastWrap").hidden = studyMode!=="quiz";
   $("raceBtn").hidden = studyMode!=="quiz";
   document.querySelector('[data-mode="mixed"]').hidden = studyMode==="memorize";
-  document.querySelector('[data-mode="listening"]').hidden = studyMode==="quiz";
 }
 function startCurrent(resume){
   document.body.classList.remove("hot");
@@ -1365,7 +1381,7 @@ document.querySelectorAll("[data-study]").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     studyMode = btn.dataset.study;
     document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
-    if((studyMode==="memorize" && mode==="mixed") || (studyMode==="quiz" && mode==="listening")){
+    if(studyMode==="memorize" && mode==="mixed"){
       mode = "reading";
       document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
     }
@@ -1567,7 +1583,7 @@ if(!initMode && !params.get("study") && hadSaved){
 }
 if(["reading","cloze","translation","mixed","listening"].includes(initMode)) mode = initMode;
 if(params.get("study")==="quiz") studyMode = "quiz";
-if((studyMode==="memorize" && mode==="mixed") || (studyMode==="quiz" && mode==="listening")) mode = "reading";
+if(studyMode==="memorize" && mode==="mixed") mode = "reading";
 document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.study===studyMode)));
 document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
 unitOptions();
