@@ -582,6 +582,17 @@ body.hot .progress i{background-image:repeating-linear-gradient(115deg,#1C1C1C 0
 #moduleTabs button[aria-pressed="true"]{font-weight:800}
 body.module-listening #typeTabs{display:none}
 body.module-listening .tabs-row .tabs.study{flex:1 1 0}
+body.module-race .tabs-row,body.module-race .bar,body.module-race .progress,body.module-race main,body.module-race footer,body.module-race .nav-row{display:none!important}
+.race-hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.race-hud .stat{flex:1 1 70px;text-align:center;padding:10px 4px;border-radius:16px;background:rgba(0,0,0,.06)}
+.race-hud .stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.race-hud .stat span{font-size:12px;color:var(--muted)}
+.race-timebar{height:10px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin:8px 0}
+.race-timebar i{display:block;height:100%;background:#1C1C1C;transition:width .1s linear}
+.race-timebar.low i{background:#D70015}
+.race-pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.race-pick .btn[aria-pressed="true"]{background:#1C1C1C;color:#fff;font-weight:800}
+.race-count{font-size:72px;font-weight:900;text-align:center;padding:60px 0}
 body.module-doc .tabs-row,body.module-doc .bar,body.module-doc .progress,
 body.module-doc main,body.module-doc footer{display:none}
 #docView{margin-top:10px}
@@ -923,6 +934,7 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
 <nav class="tabs" aria-label="模块" id="moduleTabs"><span class="seg-ind" aria-hidden="true"></span>
   <button type="button" data-module="written" aria-pressed="true">笔试</button>
   <button type="button" data-module="listening" aria-pressed="false">听力</button>
+  <button type="button" data-module="race" aria-pressed="false">竞速</button>
   <button type="button" data-module="doc" aria-pressed="false">文档</button>
 </nav>
 
@@ -947,7 +959,6 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
   <button type="button" class="btn" id="sheetBtn">速记表</button>
   <button type="button" class="btn" id="shareBtn">分享</button>
   <button type="button" class="btn" id="backupBtn">进度码</button>
-  <button type="button" class="btn" id="raceBtn" hidden>60秒阅读竞速</button>
   <select id="orderSel" aria-label="选项顺序" hidden aria-hidden="true" tabindex="-1">
     <option value="shuffle" selected>选项打乱</option>
     <option value="original">选项原顺序</option>
@@ -967,6 +978,8 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
     </div>
   </div>
 </main>
+
+<section id="raceView" hidden aria-label="竞速模块"><div id="raceBox"></div></section>
 
 <section id="docView" hidden aria-label="文档式背答案">
   <div class="doc-toolbar">
@@ -1024,8 +1037,22 @@ let mode = "reading";          /* 题型 */
 let moduleMode = "written";    /* written | listening | doc */
 let prevModule = "written";    /* 文档覆盖层返回处 */
 const LISTEN_TIPS = {"1A": ["认准 reunited and married（重逢并结婚）；in love for 50 years 只是相爱50年，没说重逢结婚。记：50年后重逢结婚。", "认准 Yuan's daughter（Yuan的女儿）；Li's daughter 是姓氏对调，Li / Yuan 是本人。记：Yuan的女儿，不是Li的。", "Self-centered 是自我中心，四个里只有它是贬义；Intelligent聪明、Daring大胆、Respectful尊重人都是褒义。", "认准 rope（绳子）；truck卡车、boat船是交通工具，life jacket是救生衣。记：用绳子，不是开车开船。", "认准 more popular（越来越受欢迎），方向向上；less / decreasing 都是反义，only on the Internet 是把范围缩到网上。", "数字组合题：more than 80。记双大——more 加 80；不是70，也不是 less。", "认准 only as great as their enemies（和敌人一样伟大）；greater than 是程度夸大，比敌人更伟大。记 only as…as。"], "1B": ["认准 Honest（诚实）；Active积极、a good provider能养家、Successful成功说的是能干。记：诚实，不是成功。", "认准 provide for their family（养家）；avoid being at home 是躲开家，方向相反；buy what child wants 是买东西满足孩子。", "认准 selfish activities（自私的活动）；raising money筹钱、work outside在外工作都不是自私本身。", "认准 risk everything to protect（冒一切险保护孩子）；笼统的 selfless无私不够具体，not put themselves at risk 是反义。", "数字单位题：69 days。记六九加天；96是数字对调，weeks是单位换错。", "认准 one billion（十亿）；million是百万、thousand是千，two billion是二十亿。记：1个十亿。", "数字组合题：Two teaspoons 加 every two days。记双2——两茶匙、每两天；Three和every day都是改了一个数。", "认准 the miners and their families（矿工和家人）；rescuers是救援者，lost their lives是牺牲的人。记：不是救援者，也不是全选。"], "1C": ["认准 stretcher bearer（担架员，抬担架的人），这题选的是这个身份；别选成 doctor医生、blood donor献血者或 ambulance driver救护车司机。", "认准 blood bank（血库）；surgical tools是手术工具，两个工具选项互相打架。记 bank，存血的地方。", "认准 helped the less fortunate selflessly（无私帮助弱者）；build a hospital建医院、served in World War I参战都不是这句。", "认准 hundreds of years（数百年，模糊的大数）；100 years是整一百年，1,000 years是一千年。记 hundreds 带s。", "All of the above：wood carvings木雕、scrolls卷轴、wall paintings壁画三样全有，别只选一种，直接选 All of the above 这一项。", "认准 take care of babies at home（在家照看婴儿）；其余三项都是嗅探毒品武器、搜救这类工作犬的活。", "认准 defending the rights and principles of others（捍卫他人的权利和原则）；going against societal norms只是反对规范，不等于为别人出头。", "三词组合：love, wisdom and maturity。记口诀爱、智、熟；带 truth 或 freedom 的都是换了词。", "认准 led the French army against English occupation：贞德带法国人打英国人，先French后English；另一项法英正好对调，逃奴、克服身体挑战是其他女英雄的事迹。", "认准 independence of the Indian people（印度人民独立，甘地）；civil rights movement是美国民权运动，racial discrimination是种族歧视，别串台。"], "2A": ["两个点都要：China's rising importance（中国重要性上升）加 interconnected world（世界互联）；long history只是历史悠久，programs是学习项目。", "认准 tripled（三倍）；doubled是两倍，reached 830 / 200是到达某个具体数。记 tri- 就是三。", "认准 express unwanted love；cannot contact opposite sex是不能接触异性，cannot think independently是不能独立思考婚姻，都不是这句。", "认准 courting（年轻人谈恋爱求爱的方式受手机影响）；broken down social classes打破阶层、reliable way to know spouse靠谱地认识未来配偶都说过头了。", "数字题：About 3,500。7,000是翻倍，14,000再翻倍，1,700约一半。记三千五。", "认准 Technology is an enemy（科技是它语言的敌人）这句本身，它和常理反着，别凭常理改选；moribund濒危、few speak fluently很少人说得流利说的是语言现状。", "认准 need outside help to revive（需要外来帮助来复兴Siletz语）；extinct every two weeks是每两周灭绝一种语言的大背景。"], "2B": ["认准 acting differently（举止和平时不一样，总括说法）；ignoring不理人、rude无礼、one-word sentences单词回复都是具体表现，不是这句。", "认准 didn't meet as scheduled（没按约定见面，爽约）；isn't working with him是不合作，ignoring是不理人。", "三件套：listens, offers sympathy and helps（倾听、同情、帮忙）；带 disagrees 的是争辩，方向反了。记 sympathy。", "两个点都要：didn't contact to let him know（没提前联系说明）加 hasn't apologized（没道歉）；另一项也有没道歉，但说成了 ignored / avoiding（刻意无视躲避），还有两项扯到没做作业。", "两个担心都要：worried about the situation 加 nervous about facing professor；只说 meeting 或 unprofessional不专业都少了一半。", "认准 respects his professor, does not want Dr. Jackson to think less of him（尊重教授、怕被看低）；bad mark是怕低分，always late是怕被认为总迟到。", "两步都要：calming him down（先安抚）加 navigate his next steps（理清下一步）；只 listening倾听不够，questioning是追问。", "两个点都要：Asking for help（求助）加 keeping in communication（保持沟通）；只说 keeping in communication 的那项少了求助一半，leave early提前出门、polite and formal礼貌正式都不是主旨。"], "2C": ["认准 make noise without mouths（不用嘴也能发声），怪就怪在这里；tools工具、technology科技、television电视都不是。", "认准 ability to talk（说话）；write写、read读是读写，technology是科技。记 talk 用嘴。", "All of the above：facial expressions表情、bristling fur炸毛、bowed head or drooping tail低头垂尾，三样全有，直接选 All of the above 这一项。", "认准 family games（家庭游戏）；open communication开放沟通、nutritious有营养、free exchange自由交流都是晚餐的好处，不是games这句。", "认准字面项 Both A) and C)（指成绩好 good school performance 加沾毒品 addicted to drugs，不含谈恋爱）；选项打乱后也直接选写着 Both A) and C) 的那一项，别按新位置数A和C。", "认准 share opinions with each other（互相分享意见）；pay more attention多关注、gather more often多聚聚都不是分享意见。", "认准 Art（艺术）；Math数学、Science科学、English英语都是主科。记就是艺术这一科。", "认准 viewed as entertainment（被当成娱乐）；overlooked是被忽视，prefer art to science是更喜欢艺术，都不是entertainment这句。", "认准 explore the world in different ways（以不同方式探索世界）；最易混的是 explore different phenomena（探索不同现象），词都像但意思不同；express feelings是表达感情。", "认准 Art education deserves more attention（艺术教育应得到更多重视）。注意原题有两项文字完全相同，本自测点哪一项都算对；考试认这句内容。"], "3A": ["方向反着记：give in to excitement（顺着兴奋感）表现更好；relax away anxiety、calm down都是放松冷静，正好相反。", "认准 felt excited（说自己感到兴奋）；anxious焦虑、happy开心、calm平静都不是。记 excited 和上一题一对。", "All of the above：small working space空间小、requirement of precision要求精确、patient management管理病人，三样全有，直接选 All of the above 这一项。", "认准 work more than most other countries（工作比多数国家多）；more time off是假期更多，方向反了。", "认准 Reading（阅读）；Writing是写作，读和写别混；Xanax是抗焦虑药。记读，不是写。", "认准结果：five percent improvement（成绩提高5%）；write 10 minutes concerns是写10分钟担忧的过程，不是结果这句。", "认准 Test-related concerns（与考试有关的担忧）；anything you want随便写、prospective test result只写预期结果都不对。"], "3B": ["认准 stressing over studying so long, wasn't ready to stop（为学习紧张太久、停不下来）；doesn't know how to relax是不会放松，意思接近但不是这句。", "认准 Long-term stress（长期压力）；Short-term是短期，正好反义。记 long。", "认准 stop worrying about what he can't change and wait for results（别担心改不了的，等结果）；hang on坚持、don't stop别停都是反着来。", "认准 Learn to relax（学放松）；wait等、stop停、change改变都不是。记 relax。", "All of the above：missed train误火车、lost keys丢钥匙、couldn't find textbook找不到课本，三件倒霉事全有，直接选 All of the above 这一项。", "数字题：Three times，三次；Once一次、Twice两次、Four times四次。记3。", "三件套：listening, sympathizing, sharing her textbook（倾听、同情、借课本）；只 listening to complaining只是听抱怨，少了借课本。", "认准 calms down by talking about problems to Eva（向Eva倾诉后平静）；finds textbook找到课本不是他平静的原因。"], "3C": ["认准 get rid of stress（摆脱压力）；avoid stress是避免压力，understand是理解压力，都不是摆脱。", "认准 Taking action to protect yourself（采取行动保护自己）；assessing评估、figuring out弄清情况都还停在想，没行动。", "认准 Getting regular exercise（规律运动）；talking to friends、listening to music、writing journal都是倾诉放松类，只有运动不一样。", "All of the above：can do good有益、can do harm有害、can kill致命，三种全有，直接选 All of the above 这一项。", "认准 Suicide（自杀），四个里最严重的那个；competition for jobs工作竞争、worry about future担心未来都轻得多。", "认准 Prevention（预防，防在前面）；Treatment治疗、Cure治愈、Seeing a doctor看医生都是事后处理。", "认准 We are busier with our work（工作更忙了）；don't enjoy ourselves不会享受、new technologies新科技都不是这句。", "认准 Different people can withstand different amount（不同人能承受的压力量不同）；always harmful一律有害、can be avoided能避免都太绝对。", "认准 Not fearing stress（不害怕压力）；art of relaxation放松的艺术、control over performance掌控表现都不是不怕这句。", "认准 exposed to stress for a long time, health endangered（长期处在压力下危害健康）；remove stress from lives把压力彻底去掉做不到。"], "4A": ["认准 study whatever they wanted（想学什么就学什么，自由选）；told what to study是被指定学什么，正好反义。", "认准 Math is easy for her（数学对她容易）；enjoys anthropology是喜欢人类学，easy to understand English是英语好懂。", "认准 small talk（闲聊寒暄）；prayer祈祷、lecture讲课、taking attendance点名都不是闲聊。", "认准 guide to a course and what will be expected（课程指南加对学生的要求）；guide to university是大学指南，culture是文化指南。", "认准 Reverse culture shock（逆文化冲击，回国后反而不适应）；new interests新兴趣、independence独立都不是shock。", "认准 felt so different（感觉自己很不一样，侧重感受）；最易混的是 was a different person（变成了另一个人），everyone had changed是大家都变了。", "认准 more close-minded（更封闭）；friendlier更友好、less self-oriented更不自我、outside comfort zone走出舒适区都是开放方向，只有它反着。"], "4B": ["认准 doesn't want to share dormitory with someone she doesn't know（不想和陌生人合住宿舍）；live far住得远、go to Yale去耶鲁都不是。", "认准 what each roommate expected from the other（确立室友彼此的期望）；who would do more/less是谁做得多做得少。", "认准 time difference（时差）；free / cost less Skype是免费或便宜，woke up early是起得早，都不是时差。", "认准 get breakfast（出去吃早餐）；have coffee喝咖啡最容易混，sit down and talk坐下聊、student lounge学生休息室都不是。", "认准 wants to be with her family（想和家人在一起）；graduate sooner早毕业、work in New York在纽约工作都不是。", "认准 Volunteer work（志愿工作，属课外活动）；Courses课程、Grades成绩、Years of attendance就读年数都是学业记录，只有它格格不入。", "数字题：4 to 8 months in advance（提前4到8个月）；2、2 to 4、4 to 6范围都比它小。记最大范围4-8。", "固定搭配：Advanced standing；advanced credit、completed standing都是把两个词换搭混在一起的。记 advanced 加 standing。"], "4C": ["认准 F–1 Visa（F-1签证）；I-20 Form（题库里写作1–20 Form）是表格不是签证，Passport是护照。记 Visa 这个词。", "数字题：20 hours a week，每周20小时；12、17都少了，Unlimited不限时不对。记20。", "认准 completed their first year（完成第一年之后）；second year是第二年，completed studies是学业全部完成。", "认准 Knowledge of meal preparation（备餐做饭，属生活技能）；advanced English高级英语、problem-solving解决问题、modern practices专业实践都是学术或职场能力。", "认准 Accounting（会计）；Internal medicine内科、Environmental law环境法、Comparative literature比较文学都不是。", "认准 Students get personal attention（学生得到个人关注）；less instruction指导更少、more disruptions干扰更多都是负面说法。", "认准 Make an accurate estimate of overall cost（准确估算总费用）；ask other students问别人花了多少不是自己估算。", "方向别反：money does not need to be paid back（钱不用还）；must be paid back是必须还，正好反义。记 not。", "认准 Scholarships are different from grants（奖学金和助学金不同）；注意有一项写申请流程 similar（相似），和 different 正好对冲，别混；其余是奖学金本身的特点。", "两个点都要：interest rate and terms of the loan（利率加贷款条款）；只 terms少了利率，location / name of institution是机构地点名字。"]};
+const READING_TIPS = {"1-11": "【NOT题·就选它】认准 sense of challenge（挑战感）：题干问哪个原因没提到，省时、省钱、自己做主都提到了，就选挑战感这项。", "1-12": "记 demand of construction workers（建筑工人需求）。不是一战结束、产品质量差或出版技术。", "1-13": "记 replacing floors（换地板），四项里最难的；做窗帘、换台面、换橱柜门都比它简单。", "1-14": "记 planting a new garden（种新花园），简单活；换地板、搭凉棚、砌石墙都是重活。", "1-15": "记 be helpful（有帮助）。go a long way toward 是大有帮助，不是路远、困难或不确定。", "2-16": "记 carving（雕刻）。不是运动、故事或旅行。", "2-17": "【NOT题·就选它】认准 Admiral（海军上将）：题干问哪份工作他没干过，木匠、画家、雕刻家都干过，就选海军上将。", "2-18": "记 researching information（查资料），最大挑战；造船、想象历史、画图都不是。", "2-19": "记 cultural elements are reflected in ships（船里反映文化元素）；不是人崇拜船，也不是历史与文化无关。", "2-20": "【NOT题·就选它】认准 Imagination（想象力）：题干问哪个品质没提到，耐心、细心、尊重历史都提到了，就选想象力。", "3-11": "【NOT题·就选它】认准 doctor specializing in heart disease（心脏病医生）：题干问哪个不是他的身份，就选心脏病医生。", "3-12": "记 painting and global initiative（一幅画加全球倡议）；不是医疗项目、和平计划或乐曲。", "3-13": "记 owns an art gallery（拥有一家画廊）；18岁离开加拿大、学画之初学中国画都不是。", "3-14": "记 long history（历史悠久）；受西方影响、最重要艺术形式、一直居世界中心都说过头了。", "3-15": "记 Taoism has more influence（道家影响更大）；不是五千年自豪、少即是多或同一心跳相连。", "4-16": "【NOT题·就选它】认准 Prose（散文）：题干问哪个不属于诗歌，唐诗、宋词、元曲都是，就选散文。", "4-17": "记 blend of the north and south style（融合南北风格）；黄金环境、社会地位高、情感奔放都不是。", "4-18": "记 metrical verses（格律诗，杜甫擅长格律）；干扰项 Supernatural Being of Poem（诗仙）说的是李白，不是杜甫，别选诗仙那项。", "4-19": "记 Old Charcoal Seller（卖炭翁），批判黑暗现实；静夜思、登高、长恨歌都不是。", "4-20": "记 deterioration of the government（政府衰败）；明君、经济繁荣、外交强盛都是盛世说法，晚唐反着。", "5-11": "记 causes stress（造成压力）；费钱、伤健康、失业都不是文中说的结果。", "5-12": "【NOT题·就选它】认准 work harder, not smarter（更努力而非更聪明）：题干问哪句不对，就选这句，别去选更聪明地工作那种说法。", "5-13": "记 more time for the things that are important（给重要的事更多时间）；不是时间总够用或想当高成就者。", "5-14": "【NOT题·就选它】认准 better relationship（更好的人际关系）：题干问哪个好处没提到，效率、晋升、职业目标都提到了，就选人际关系。", "5-15": "记 balance between life and study（平衡生活与学习）；处理邮件、顾家是上班族和妈妈的事。", "6-16": "记 set clearer goals（定更明确的目标）；知道拖延是什么、抽象思维、努力拿奖励都不是第2段主旨。", "6-17": "记 lower grades（成绩更低）；确诊抑郁、压力一直更低、身体健康都不是。", "6-18": "记 fear failure（害怕失败）；不是不喜欢数学题、和不拖延的人一样或没能力。", "6-19": "记 share your goals with someone else（把目标告诉别人）；控制动力、动力需要权威、数目标都不是。", "6-20": "记 core values（核心价值观）；沿途奖励、和朋友庆祝、看视频都不是最佳自控。", "7-11": "【NOT题·就选它】认准 Genes are the key element（基因是关键）：题干问哪句不对，就选这句。", "7-12": "记 Contained（包含在内）；Inserted插入、Enclosed围住、Implied暗示都不是这个意思。", "7-13": "记 correlation between advantage and happiness（优势与幸福相关）；不是挑战读者练习或习惯影响巨大。", "7-14": "【NOT题·就选它】认准 Receiving social support at office（在办公室接受社会支持）：题干问哪个不是文中方法，就选这项。", "7-15": "记 prioritize it（优先重视幸福，幸福能带来各方面优势）；习惯影响幸福成功、养成积极习惯都是局部说法。", "8-16": "记 not only an emotion but also a kind of science（不只是情绪，也是一门科学）；各种情绪、只有部分人能得到都不对。", "8-17": "【EXCEPT题·就选它】认准 creative ideas（创意想法）：题干问哪个除外，个人成就、社区参与、人际关系都是因素，就选创意想法。", "8-18": "【NOT题·就选它】认准 Comparing with others brings happiness（和别人比较带来幸福）：题干问哪句不对，就选这句，攀比不带来幸福。", "8-19": "记 judge（判断的标准）；illustrate说明、inspire启发、argue争论都不是 criteria。", "8-20": "记 Untraditional（非传统的）；Traditional传统正好反义，Formal正式、Informal非正式都不是。", "9-11": "记 easier to accept（让学习内容更容易接受）；只用于教育、限于学校、不能做数字材料都太绝对。", "9-12": "记 diagnose problems and instruct individually（诊断问题、个别指导）；掌握学习、SHERLOCK训练飞行员都串了。", "9-13": "记 respond or act like humans in a natural way（像人一样自然回应）；个性化辅导、管理内容、了解进度是其他功能。", "9-14": "【NOT题·就选它】认准 entirely replace an actual lecturer（完全取代真人讲师）：题干问哪个不是AI的作用，就选这项。", "9-15": "记 Optimistic（乐观的）；Pessimistic悲观、Ambiguous含糊、Skeptical怀疑都不是作者态度。", "10-16": "记 social stability（可能影响全球社会稳定）；只有工厂工人被取代、失业减少、财富自动平衡都不是。", "10-17": "记 Prevent（阻止、抑制）；Inspire激励、Encourage鼓励、Accelerate加速方向都反了。", "10-18": "记 excessive protection of jobs（过度保护工作会阻碍发展）；车辆太多、税收、保守思想都不是举红旗法案的用意。", "10-19": "【NOT题·就选它】认准 replacing positions in jobs（取代岗位）：题干问哪个不是改变工作的方式，就选这项。", "10-20": "记 human labor more valued（让人的劳动更有价值）；限制创新、已被广泛接受、靠想象都不是作者态度。"};
+const CLOZE_TIPS = {"1": ["launched 发起调查", "claim 声称（网速达标）", "deserved 应得（承诺的速度）", "trouble 惹麻烦", "accusations 指控", "data 数据流量", "hated 最被讨厌", "relating 与…有关", "frustrated 沮丧受挫", "actually 实际上（反而下降）"], "2": ["vigorous 剧烈运动", "phenomenon 现象", "effectively 有效地指挥", "involved 参与其中的", "solution 溶液（碳水化合物）", "cycling 骑行3小时", "control 控制视觉系统", "preventing 妨碍获取信息", "sufficient 足够逆转", "increased 速度提高"], "3": ["innovation 创新（互联网）", "advantage 优势", "remained 仍在政府控制下", "limited 速度有限", "incoming 传入信号", "commercial 商业用途", "reservations 预订（酒店）", "posted 发布研究数据", "valuable 有价值信息", "submitted 在线提交工作"], "4": ["superior 卓越技能", "nuisance 城市祸害", "tip 指尖", "visual 视觉记忆", "associated 与传播疾病有关", "preventing 预防疾病", "sensitive 嗅觉灵敏", "slight 微弱气味", "indicate 表明感染", "examine 检查样本"], "5": ["exposure 接触STEM课程", "levels 各个层面", "enroll 让孩子报名", "participated 参加竞赛", "championships 州冠军", "developing 发展壮大它", "local 当地活动中心", "operates 运营144家分店", "graduating 培养出工程师", "career 好职业"], "6": ["accessible 人人可及", "overlooked 被忽视", "thankfully 幸运的是", "promoting 促进性别平等", "considerable 大幅增加", "accounted 占一半以上", "ladder 成功阶梯", "senior 高级职位", "suggesting 表明还有差距", "appropriately 得到合理报酬"], "7": ["warning 警告下属", "convenience 方便", "particularly 尤其是坏消息", "surveyed 调查了专家", "effectively 有效传达", "intimate 最亲近（面对面）", "unfriendly 最不亲近（邮件）", "specific 具体情况", "primary 首要考虑", "avoid 避免用邮件道歉"], "8": ["save 省钱", "simple 简单例子（吹风机）", "best 最划算", "in 价格上最便宜", "model 更贵的型号", "adopt 采用原则", "possession 贵重财物", "appliance 新电器", "item 贵重物品", "from 从三件里选"], "9": ["complained 抱怨疼痛", "seriously 认真对待疼痛", "determining 判断健康状况", "range 从误工到抑郁", "specialize 专攻疼痛医学", "issues 心理社会问题", "involves 涉及多方协作", "respect 重视疼痛管理", "limited 药物种类有限", "significant 严重副作用"], "10": ["separate 分成几部分", "traditions 文化传统", "belong 不属于英格兰", "strictly 严格说不是英格兰人", "incomprehensible 听不懂的语言", "preserve 保留民族特色", "remote 偏远地区", "growth 工业发展", "forget 忘记吝啬名声", "temperament 民族气质"]};
+const CLOZE_ANCHORS = {"1": "America's Internet 网速", "2": "gym 健身房咖啡", "3": "1990s Internet 互联网", "4": "rat pigeon 老鼠鸽子", "5": "STEM Dori 老师", "6": "Rosalind Franklin 女科学家", "7": "email apologize 邮件道歉", "8": "hairdryer 吹风机购物", "9": "pain 疼痛医生", "10": "Britain 英国几部分"};
+const CLOZE_PASSWORDS = {"1": "酒菜给妈啊，放一块喝吧", "2": "偶一鹅哥买，的菜就你饭", "3": "放啊了哥鹅，不买快哦你", "4": "快点妈哦啊，放喝一菜吧", "5": "哥来放哦菜，鹅卖你就饱", "6": "啊就哦快鹅，不哥来你的", "7": "你不放了菜，鹅妈快给啊", "8": "不给菜一块，你啊的了饭", "9": "了哥一的哦，放不妈就吃", "10": "的快哦就啊，一吃妈饭喝"};
+const LISTEN_STORIES = {"1A": "50年重逢结婚，生了Yuan的女儿，特别自我中心，拿绳子反而更受欢迎，火了超80年，和敌人一样伟大。", "1B": "诚实男人养家不自私，冒一切险护孩子，69天救矿工和家人，十亿人每天两次两茶匙。", "1C": "担架员去血库，无私帮弱者数百年，木雕卷轴壁画全有，狗在家看婴儿，捍卫他人权利，爱智熟，贞德带法国打英国，甘地争印度独立。", "2A": "中国重要世界互联，学中文翻三倍，不能表达不想要的爱，手机改变恋爱，约3500种语言，科技是敌人，需要外援复兴。", "2B": "举止反常没按约见面，倾听同情帮忙，没联系没道歉，担心又怕见教授，尊重教授怕被看低，先安抚再理下一步，求助加保持沟通。", "2C": "不用嘴发声，靠说话，表情炸毛低头全有，家庭游戏，成绩好加沾毒品，分享意见，艺术课被当娱乐，不同方式探索世界，艺术教育应受重视。", "3A": "顺着兴奋更好，说自己兴奋，空间小要精确管病人，工作比别国多，阅读写担忧，成绩提高5%，写考试担忧。", "3B": "学太久停不下来，长期压力，别担心改不了的等结果，学放松，误火车丢钥匙找不到课本全有，三次，倾听同情借课本，向Eva倾诉平静。", "3C": "摆脱压力，行动保护自己，规律运动，有益有害致命全有，自杀最严重，预防在前，工作更忙，不同人承受不同，不害怕压力，长期压力伤健康。", "4A": "想学什么学什么，数学容易，闲聊，课程指南加要求，逆文化冲击，感觉很不一样，更封闭。", "4B": "不想和陌生人合住，确立室友期望，时差，吃早餐，想和家人在一起，志愿工作，提前4到8个月，Advanced standing。", "4C": "F-1签证，每周20小时，完成第一年后，备餐技能，会计，个人关注，估算总费用，钱不用还，奖学金不同于助学金，利率加条款。"};
+const TRANS_TIPS = {"1": ["袁隆平超级杂交水稻", "Father of Hybrid Rice 杂交水稻之父；overcame numerous difficulties 克服重重困难；drought and disease resistance 抗旱抗病；yield 产量；food security 粮食安全", "数字20%-30%别漏；known as 后面加称号。"], "2": ["东北冰雪大世界", "ice-snow resources 冰雪资源；Ice and Snow World 冰雪大世界；folk culture 民俗文化；tourist destination 旅游胜地；economic development 经济发展", "In recent years 开头；more and more 贡献越来越大。"], "3": ["15分钟便民生活圈", "convenient living circles 便民生活圈；within a 15-minute walking distance 15分钟步行内；equipped with 配备；quality of life 生活质量", "15-minute 中间有连字符；be committed to doing 致力于。"], "4": ["城市漫步", "city walks 城市漫步；gain popularity 兴起；wander freely 随意漫步；local lifestyles 当地生活方式；capture 记录", "Unlike traditional sightseeing 与传统观光不同；don't aim to 不追求。"], "5": ["民营经济", "private economy 民营经济；private enterprises 民营企业；accounting for 占；R&D investments 研发投入；core competitiveness 核心竞争力", "57 million 5700万别写错；92.3%别漏。"], "6": ["绿色经济绿水青山", "green economy 绿色经济；forest conservation 森林保护；pollution control 污染治理；lucid waters and lush mountains 绿水青山；sustainable development 可持续发展", "places great emphasis on 高度重视；has taken root 深入人心。"], "7": ["尊师教师节", "old Chinese saying 老话；impart knowledge 传授知识；principles of life 做人道理；Teachers' Day 教师节；traditional virtue 传统美德", "September 10th 9月10日；since 1985 用has designated。"], "8": ["赠礼礼尚往来", "exchanging gifts 互赠礼物；etiquette 礼节；expression of feelings 情感表达；maintain interpersonal relationships 维系人际关系；mutually exchanging courtesies 礼尚往来", "not only...but also 不仅…更…；in return 回赠。"], "9": ["餐桌礼仪", "dining etiquette 餐桌礼仪；hospitality and courtesy 热情有礼；seating arrangement 座位安排；facing the door 正对大门；refill 添酒", "most honored guest 最重要的客人；from time to time 不时地。"], "10": ["环境保护", "environmental protection 环境保护；remarkable progress 显著成效；clean energy 清洁能源；garbage classification 垃圾分类；international cooperation 国际合作", "places great emphasis on 高度重视；becoming greener and more beautiful 绿起来美起来。"]};
+function readingTip(rn,qn){ return READING_TIPS[rn+"-"+qn] || ""; }
 function listenTip(unit,sec,i){ const a=LISTEN_TIPS[unit+sec]; return a && a[i] ? a[i] : ""; }
-function listenTipHTML(tip){ return tip ? `<div class="listen-tip"><b>分辨提醒 · 这么记</b>${esc(tip)}</div>` : ""; }
+function keywordOnly(tip){
+  const not = /NOT|EXCEPT/.test(tip) ? "【NOT】" : "";
+  const en = (String(tip).match(/[A-Za-z][A-Za-z'’\-]*(?:\s+(?:[A-Za-z][A-Za-z'’\-]*|\d+))*/g)||[])
+    .map(x=>x.trim()).filter(x=>x.length>1);
+  const seen=[]; en.forEach(x=>{ if(!seen.includes(x)) seen.push(x); });
+  return not + seen.slice(0,3).join(" · ");
+}
+function listenTipHTML(tip){ const k=tip?keywordOnly(tip):""; return k ? `<div class="listen-tip"><b>KEY</b> ${esc(k)}</div>` : ""; }
 let studyMode = "memorize";    /* memorize | quiz */
 let round = null;              /* 自测轮次 */
 let mem = null;                /* 背答案状态 */
@@ -1146,9 +1173,9 @@ function passageHTML(paras, title){
     if(t.startsWith(". ") || t.startsWith("·")){
       h += `<p class="listline">• ${esc(t.replace(/^[.·]\s*/,""))}</p>`;
     }else if(t.length<70 && !/[.?!。！？:：]$/.test(t)){
-      h += `<p class="subhead">${esc(t)}</p>`;
+      h += `<p class="subhead">${esc(t.replace(/^\S+ /,""))}</p>`;
     }else{
-      h += `<p>${esc(t)}</p>`;
+      h += `<p>${esc(t.replace(/^\S+ /,""))}</p>`;
     }
   }
   return h;
@@ -1270,7 +1297,7 @@ function renderMemorize(){
       <div class="seq"><span class="seq-label">Passage ${r.n} 答案串</span><span>${seq}</span></div>
       <div class="stem">${esc(q.stem)}</div>
       <div class="opts">${opts}</div>
-      ${mem.hidden?"":`<div class="answer-line">记住：<b>${q.answer}. ${esc(q.answerText)}</b></div>`}
+      ${mem.hidden?"":`<div class="answer-line">记住：<b>${q.answer}. ${esc(q.answerText)}</b></div>${listenTipHTML(readingTip(r.n,q.n))}`}
       ${nav}`;
   }else if(mode==="listening"){
     if(box.childNodes.length){ box.innerHTML = ""; delete box.dataset.ctxKey; }
@@ -1305,6 +1332,7 @@ function renderMemorize(){
     }).join("");
     qbox.innerHTML = `
       <div class="meta">${esc(it.label)} · 答案已填入原文，记词在句中的位置${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
+      ${mem.hidden?"":`<div class="listen-tip"><b>KEY</b> ${esc((CLOZE_ANCHORS[c.n]||"").replace(/[\u4e00-\u9fff]+/g,"").trim())} · ${Object.keys(c.answers).sort((a,b)=>a-b).map(k=>c.answerLetters[k]).join("").replace(/(.{5})/,"$1 ")}</div>`}
       <div class="passage tall">${paras}</div>
       <div class="chips">${chips}</div>
       ${nav}`;
@@ -1315,7 +1343,7 @@ function renderMemorize(){
       <p class="zh">${esc(it.t.zh)}</p>
       ${mem.hidden
         ? `<div class="ref hint">英文已遮住，先在心里默译，再点「显示答案」对照。</div>`
-        : `<div class="ref">${esc(it.t.en)}</div>`}
+        : `<div class="ref">${esc(it.t.en)}</div>${TRANS_TIPS[it.t.n]?`<div class="listen-tip"><b>KEY</b> ${esc(TRANS_TIPS[it.t.n][1].split("；").map(x=>x.replace(/[\u4e00-\u9fff]+/g,"").trim()).join(" · "))}</div>`:""}`}
       ${nav}`;
   }
   $("prevBtn").addEventListener("click", ()=>memMove(-1));
@@ -1418,7 +1446,7 @@ function buildItems(type, unit, onlyLabels, prevOrders){
       kind:"choice", label:`Passage ${unit.n} · 第 ${q.n} 题`, stem:q.stem,
       options: original ? Object.values(q.options)
                         : shuffledOptions(Object.values(q.options), prevOrders[q.n]),
-      correct:q.answerText, key:q.n
+      correct:q.answerText, key:q.n, tip:readingTip(unit.n,q.n)
     }));
   }else if(type==="cloze"){
     items = [{kind:"clozeAll", words:true,
@@ -1973,7 +2001,6 @@ function unitOptions(){
   $("orderPickBtn").hidden = !showOrder;
   syncPickLabels();
   $("fastWrap").hidden = studyMode!=="quiz";
-  $("raceBtn").hidden = studyMode!=="quiz" || moduleMode==="listening";
   document.querySelector('[data-mode="mixed"]').hidden = studyMode==="memorize";
 }
 
@@ -2109,7 +2136,6 @@ document.querySelectorAll("#typeTabs button").forEach(btn=>{
   });
 });
 $("startBtn").addEventListener("click", ()=>startCurrent(false));
-$("raceBtn").addEventListener("click", startRace);
 $("sheetBtn").addEventListener("click", ()=>{ setModule("doc"); setDocBrief(true); });
 $("orderSel").addEventListener("change", ()=>{ saveState(); if(studyMode==="quiz") startRound(); });
 $("fastChk").addEventListener("change", saveState);
@@ -2667,7 +2693,8 @@ function setModule(m){
     moduleMode = "doc";
     clearInterval(timerInt); clearTimeout(autoTimer);
     document.body.classList.add("module-doc");
-    document.body.classList.remove("module-listening");
+    document.body.classList.remove("module-listening","module-race");
+    $("raceView").hidden = true; stopRaceTimer();
     document.querySelectorAll("body > .nav-row").forEach(n=>n.style.display="none");
     $("docView").hidden = false;
     renderDoc();
@@ -2678,8 +2705,18 @@ function setModule(m){
       b.textContent = w ? "已标不熟 · 点取消" : "标不熟";
     });
     $("status").textContent = "文档 · 连续背答案";
+  }else if(m==="race"){
+    if(moduleMode!=="race") prevModule = moduleMode;
+    moduleMode = "race";
+    clearInterval(timerInt); clearTimeout(autoTimer);
+    document.body.classList.remove("module-doc","module-listening");
+    document.body.classList.add("module-race");
+    $("docView").hidden = true; $("raceView").hidden = false;
+    document.querySelectorAll("body > .nav-row").forEach(n=>n.style.display="none");
+    renderRaceHome();
   }else{
     const wasDoc = moduleMode==="doc";
+    document.body.classList.remove("module-race"); $("raceView").hidden = true; stopRaceTimer();
     moduleMode = m;
     document.body.classList.remove("module-doc");
     document.body.classList.toggle("module-listening", m==="listening");
@@ -2706,6 +2743,146 @@ document.querySelectorAll("[data-module]").forEach(btn=>{
   btn.addEventListener("click", ()=>setModule(btn.dataset.module));
 });
 
+/* ================= 竞速模块 ================= */
+let raceCfg = {src:"reading", dur:60};
+let race = null, raceInt = null;
+function stopRaceTimer(){ if(raceInt){ clearInterval(raceInt); raceInt=null; } }
+function raceBestKey(){ return "englishFinalQuizRaceBest_" + raceCfg.src + "_" + raceCfg.dur; }
+function racePool(){
+  const pool = [];
+  if(raceCfg.src!=="listening") DATA.reading.forEach(r=>r.questions.forEach(q=>pool.push({
+    label:`Passage ${r.n} · ${q.n}`, stem:q.stem, options:Object.values(q.options), correct:q.answerText})));
+  if(raceCfg.src!=="reading") LISTENING.forEach(x=>x.qs.forEach((q,i)=>pool.push({
+    label:`Unit ${x.unit} Section ${x.sec} · ${i+1}`, stem:"", options:Object.values(q.options), correct:q.options[q.answer]})));
+  return shuffle(pool);
+}
+function renderRaceHome(){
+  stopRaceTimer(); race = null;
+  let best = 0; try{ best = Number(localStorage.getItem(raceBestKey())||0); }catch(e){}
+  $("status").textContent = "竞速 · 限时抢分";
+  $("raceBox").innerHTML = `<div class="card">
+    <div class="meta">竞速规则</div>
+    <p class="stem">答对得分，越快分越高；连对有倍率。答错扣 3 秒，跳过扣 1 秒。时间到结算。</p>
+    <div class="meta">题源</div>
+    <div class="race-pick">${[["reading","阅读 50"],["listening","听力 100"],["mixed","混合 150"]].map(([v,t])=>
+      `<button type="button" class="btn" data-racesrc="${v}" aria-pressed="${raceCfg.src===v}">${t}</button>`).join("")}</div>
+    <div class="meta">时长</div>
+    <div class="race-pick">${[30,60,120].map(d=>
+      `<button type="button" class="btn" data-racedur="${d}" aria-pressed="${raceCfg.dur===d}">${d} 秒</button>`).join("")}</div>
+    <p class="hint">本机最佳（${raceCfg.dur}秒）：${best} 分</p>
+    <div class="row"><button type="button" class="btn primary" id="raceStart">开始竞速</button></div>
+  </div>`;
+  document.querySelectorAll("[data-racesrc]").forEach(b=>b.addEventListener("click",()=>{raceCfg.src=b.dataset.racesrc;renderRaceHome();}));
+  document.querySelectorAll("[data-racedur]").forEach(b=>b.addEventListener("click",()=>{raceCfg.dur=Number(b.dataset.racedur);renderRaceHome();}));
+  $("raceStart").addEventListener("click", raceCountdown);
+}
+function raceCountdown(){
+  let n = 3;
+  $("raceBox").innerHTML = `<div class="card"><div class="race-count" id="raceCount">${n}</div></div>`;
+  stopRaceTimer();
+  raceInt = setInterval(()=>{
+    n--;
+    if(n<=0){ stopRaceTimer(); startRaceGame(); }
+    else $("raceCount").textContent = n;
+  }, 700);
+}
+function startRaceGame(){
+  race = {items:racePool(), idx:0, score:0, right:0, wrong:0, skip:0, streak:0, bestStreak:0,
+          deadline:Date.now()+raceCfg.dur*1000, qStart:Date.now(), paused:false, pauseLeft:0, times:[], lock:false};
+  stopRaceTimer(); raceInt = setInterval(raceTick, 100);
+  renderRaceQ(); raceTick();
+}
+function raceLeft(){ return race ? Math.max(0, race.deadline - Date.now()) : 0; }
+function raceTick(){
+  if(!race || race.paused) return;
+  const left = raceLeft();
+  const t = $("raceTime"); if(t) t.textContent = (left/1000).toFixed(1);
+  const bar = $("raceBar"); if(bar){ bar.style.width = (left/(raceCfg.dur*1000)*100)+"%";
+    bar.parentElement.classList.toggle("low", left<10000); }
+  if(left<=0) endRace();
+}
+function renderRaceQ(){
+  if(!race) return;
+  if(race.idx>=race.items.length) race.items = race.items.concat(racePool());
+  const it = race.items[race.idx];
+  it._opts = shuffledOptions(it.options);
+  race.qStart = Date.now(); race.lock = false;
+  $("raceBox").innerHTML = `
+    <div class="race-hud">
+      <div class="stat"><b id="raceTime">${(raceLeft()/1000).toFixed(1)}</b><span>剩余秒</span></div>
+      <div class="stat"><b>${race.score}</b><span>分数</span></div>
+      <div class="stat"><b>x${(1+Math.min(race.streak,10)*0.1).toFixed(1)}</b><span>连对 ${race.streak} 倍率</span></div>
+      <div class="stat"><b>${race.right}</b><span>答对</span></div>
+    </div>
+    <div class="race-timebar"><i id="raceBar" style="width:${raceLeft()/(raceCfg.dur*1000)*100}%"></i></div>
+    <div class="card">
+      <div class="meta">${esc(it.label)} · 第 ${race.right+race.wrong+race.skip+1} 题</div>
+      ${it.stem?`<p class="stem">${esc(it.stem)}</p>`:""}
+      <div class="opts">${it._opts.map((o,i)=>`<button type="button" class="opt" data-raceopt="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn" id="raceSkip">跳过 -1秒</button>
+        <button type="button" class="btn" id="racePause">暂停</button>
+        <button type="button" class="btn" id="raceQuit">结束</button>
+      </div>
+    </div>`;
+  document.querySelectorAll("[data-raceopt]").forEach(b=>b.addEventListener("click",()=>raceAnswer(Number(b.dataset.raceopt), b)));
+  $("raceSkip").addEventListener("click",()=>{ if(race.lock) return; race.skip++; race.streak=0; race.deadline-=1000; race.idx++; renderRaceQ(); raceTick(); });
+  $("racePause").addEventListener("click", racePauseToggle);
+  $("raceQuit").addEventListener("click", endRace);
+}
+function racePauseToggle(){
+  if(!race) return;
+  if(race.paused){ race.paused=false; race.deadline=Date.now()+race.pauseLeft; race.qStart=Date.now(); $("racePause").textContent="暂停"; }
+  else{ race.paused=true; race.pauseLeft=raceLeft(); $("racePause").textContent="继续"; }
+}
+function raceAnswer(i, btn){
+  if(!race || race.lock || race.paused) return;
+  race.lock = true;
+  const it = race.items[race.idx];
+  const ms = Date.now()-race.qStart; race.times.push(ms);
+  const ok = it._opts[i]===it.correct;
+  document.querySelectorAll("[data-raceopt]").forEach((b,j)=>{
+    b.disabled = true;
+    if(it._opts[j]===it.correct) b.classList.add("right");
+    else if(j===i) b.classList.add("wrong");
+  });
+  if(ok){
+    race.right++; race.streak++; race.bestStreak=Math.max(race.bestStreak,race.streak);
+    const speed = Math.max(0, 50 - Math.floor(ms/200));
+    race.score += Math.round((100+speed) * (1+Math.min(race.streak-1,10)*0.1));
+  }else{
+    race.wrong++; race.streak=0; race.deadline -= 3000;
+  }
+  race.idx++;
+  setTimeout(()=>{ if(race && moduleMode==="race") { renderRaceQ(); raceTick(); } }, ok?220:650);
+}
+function endRace(){
+  if(!race) return;
+  stopRaceTimer();
+  const done = race.right+race.wrong, acc = done?race.right/done:0;
+  const avg = race.times.length? race.times.reduce((a,b)=>a+b,0)/race.times.length/1000 : 0;
+  let best=0; try{ best=Number(localStorage.getItem(raceBestKey())||0); }catch(e){}
+  const rec = race.score>best;
+  if(rec){ best=race.score; try{ localStorage.setItem(raceBestKey(), String(best)); }catch(e){} }
+  const rank = acc>=0.9&&avg<=4?"S":acc>=0.8&&avg<=6?"A":acc>=0.6?"B":"C";
+  $("status").textContent = "竞速结束";
+  $("raceBox").innerHTML = `<div class="card">
+    <div class="meta">竞速结算 · ${raceCfg.dur} 秒</div>
+    <div class="rank-big">${race.score} 分 · ${rank}</div>
+    <p class="hint">答对 ${race.right} · 答错 ${race.wrong} · 跳过 ${race.skip} · 正确率 ${Math.round(acc*100)}%
+    · 平均 ${avg.toFixed(1)} 秒/题 · 最高连对 x${race.bestStreak} · 本机最佳 ${best} 分${rec?" · 新纪录！":""}</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="raceAgain">再来一局</button>
+      <button type="button" class="btn" id="raceHome">换设置</button>
+    </div></div>`;
+  race = null;
+  $("raceAgain").addEventListener("click", raceCountdown);
+  $("raceHome").addEventListener("click", renderRaceHome);
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden && race && !race.paused && moduleMode==="race") racePauseToggle();
+});
+
 /* ================= 文档式背答案 ================= */
 let docEntries = null, docRendered = new Set(), docBrief = false;
 function docAns(text){ return `<span class="doc-ans" title="点一下掀开/遮住">${esc(text)}</span>`; }
@@ -2720,8 +2897,8 @@ function buildDocEntries(){
     const opts = Object.entries(q.options).map(([letter,text])=>
       letter===q.answer ? `<li>${docAns(text+" ✓")}</li>` : `<li>${esc(text)}</li>`).join("");
     chapters[0].entries.push({id:`r${r.n}-${q.n}`, title:`Passage ${r.n} · 第 ${q.n} 题`,
-      brief:`<p class="doc-text">${docAns(q.answer+". "+q.answerText)}</p>`,
-      full:`<p class="doc-text">${esc(q.stem)}</p><ol class="doc-opts" type="A">${opts}</ol>`,
+      brief:`<p class="doc-text">${docAns(q.answer+". "+q.answerText)}</p>${listenTipHTML(readingTip(r.n,q.n))}`,
+      full:`<p class="doc-text">${esc(q.stem)}</p><ol class="doc-opts" type="A">${opts}</ol>${listenTipHTML(readingTip(r.n,q.n))}`,
       search:`Passage ${r.n} ${q.stem} ${q.answerText} ${Object.values(q.options).join(" ")}`,
       searchSafe:`Passage ${r.n} 第${q.n}题 ${q.stem}`});
   }));
@@ -2730,22 +2907,30 @@ function buildDocEntries(){
       `<sup>${c.origNums[Number(n)-1]}</sup>`+docAns(c.answers[String(Number(n))]))+"</p>").join("");
     const chips = Object.keys(c.answers).map(k=>
       `${c.origNums[Number(k)-1]}. ${docAns(c.answers[k]+" ("+c.answerLetters[k]+")")}`).join("　");
+    const seq = Object.keys(c.answers).sort((a,b)=>a-b).map(k=>c.answerLetters[k]).join("");
+    const pw = `<div class="listen-tip"><b>KEY</b> ${esc((CLOZE_ANCHORS[c.n]||"").replace(/[\u4e00-\u9fff]+/g,"").trim())} · ${seq.slice(0,5)} ${seq.slice(5)}</div>`;
+    const ctips = (CLOZE_TIPS[c.n]||[]).map((t,i)=>
+      `<p class="doc-text">${c.origNums[i]}. ${docAns(c.answers[String(i+1)]+" ("+c.answerLetters[String(i+1)]+")")}</p>`).join("");
     chapters[1].entries.push({id:`c${c.n}`, title:`选词填空第 ${c.n} 套`,
-      brief:`<p class="doc-text">${chips}</p>`,
-      full:paras+`<p class="doc-text">${chips}</p>`,
+      brief:pw+ctips,
+      full:pw+paras+ctips,
       search:`选词 第${c.n}套 ${Object.values(c.answers).join(" ")} ${c.paras.join(" ")}`,
       searchSafe:`选词填空 第${c.n}套 ${c.paras.join(" ")}`});
   });
   DATA.translation.forEach(t=>{
     const first = t.en.split(/(?<=[.!?])\s/)[0];
+    const tt = TRANS_TIPS[t.n] || [];
+    const ttHTML = tt.length ? `<div class="listen-tip"><b>KEY</b> ${esc(tt[1].split("；").map(x=>x.replace(/[\u4e00-\u9fff]+/g,"").trim()).join(" · "))}</div>` : "";
     chapters[2].entries.push({id:`t${t.n}`, title:`汉译英 · 第 ${t.n} 篇`,
-      brief:`<p class="doc-text zh">${esc(t.zh.slice(0,60))}…</p><p class="doc-text">${docAns(first)}</p>`,
-      full:`<p class="doc-text zh">${esc(t.zh)}</p><p class="doc-text">${docAns(t.en)}</p>`,
+      brief:`<p class="doc-text zh">${esc(t.zh.slice(0,60))}…</p>${ttHTML}<p class="doc-text">${docAns(first)}</p>`,
+      full:`<p class="doc-text zh">${esc(t.zh)}</p>${ttHTML}<p class="doc-text">${docAns(t.en)}</p>`,
       search:`汉译英 第${t.n}篇 ${t.zh} ${t.en}`,
       searchSafe:`汉译英 第${t.n}篇 ${t.zh}`});
   });
   LISTENING.forEach(x=>{
-    const brief = x.qs.map((q,i)=>`${i+1}. ${docAns(q.options[q.answer])}`).join("<br>");
+    const story = "";
+    const brief = story + x.qs.map((q,i)=>`<p class="doc-text">${i+1}. ${docAns(q.options[q.answer])}</p>${listenTipHTML(listenTip(x.unit,x.sec,i))}`).join("");
+    const fullStory = story;
     const full = x.qs.map((q,i)=>{
       const distractors = Object.entries(q.options).filter(([l])=>l!==q.answer)
         .map(([,text])=>`<li>${esc(text)}</li>`).join("");
@@ -2754,7 +2939,7 @@ function buildDocEntries(){
         <ul class="doc-opts">${distractors}</ul></details>`;
     }).join("");
     chapters[3].entries.push({id:`l${x.unit}${x.sec}`, title:`Unit ${x.unit} Part D · Section ${x.sec}（${x.n} 题）`,
-      brief:`<p class="doc-text">${brief}</p>`, full,
+      brief, full:fullStory+full,
       search:`听力 Unit ${x.unit} Section ${x.sec} ${x.qs.map(q=>Object.values(q.options).join(" ")).join(" ")}`,
       searchSafe:`听力 Unit ${x.unit} Part D Section ${x.sec}`});
   });
@@ -2896,12 +3081,12 @@ if(["reading","cloze","translation","mixed","listening"].includes(initMode)) mod
 if(params.get("study")==="quiz") studyMode = "quiz";
 if(studyMode==="memorize" && mode==="mixed") mode = "reading";
 const initModule = params.get("module");
-if(["written","listening","doc"].includes(initModule)) moduleMode = initModule;
-else if(!initMode && hadSaved && ["written","listening","doc"].includes(savedState.module)) moduleMode = savedState.module;
+if(["written","listening","race","doc"].includes(initModule)) moduleMode = initModule;
+else if(!initMode && hadSaved && ["written","listening","race","doc"].includes(savedState.module)) moduleMode = savedState.module;
 else moduleMode = mode==="listening" ? "listening" : "written";
 if(moduleMode==="listening") mode = "listening";
 if(moduleMode==="written" && mode==="listening") mode = "reading";
-prevModule = moduleMode==="doc" ? (mode==="listening" ? "listening" : "written") : moduleMode;
+prevModule = (moduleMode==="doc"||moduleMode==="race") ? (mode==="listening" ? "listening" : "written") : moduleMode;
 document.body.classList.toggle("module-listening", moduleMode==="listening");
 document.querySelectorAll("[data-module]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.module===moduleMode)));
 document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.study===studyMode)));
@@ -2959,6 +3144,10 @@ if(quizRestorable){
   if(studyMode==="quiz" && savedQuiz && !quizRestorable && !params.get("study")) savedState.quiz = null;
   startCurrent(hadSaved && !initMode);
   if(hadSaved && savedState.pos && savedState.pos[mode]) toast("已回到上次背到的位置");
+}
+if(moduleMode==="race"){
+  moduleMode = prevModule==="race" ? "written" : prevModule;
+  setModule("race");
 }
 if(moduleMode==="doc"){
   moduleMode = prevModule; /* 让 setModule 真正执行进入文档逻辑 */
