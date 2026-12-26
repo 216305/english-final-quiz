@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>英语期末自测 · 背答案刷题</title>
-<meta name="description" content="阅读50题 · 选词100空 · 汉译英10篇。考试原题原答案，先背答案再自测刷题。">
+<meta name="description" content="阅读50题 · 选词100空 · 汉译英10篇 · 听力Part D 100题带分辨提醒。先背答案再自测刷题。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="英语期末自测 · 背答案刷题">
-<meta property="og:description" content="阅读50题 · 选词100空 · 汉译英10篇。考试原题原答案，先背答案再自测刷题。">
+<meta property="og:description" content="阅读50题 · 选词100空 · 汉译英10篇 · 听力Part D 100题带分辨提醒。先背答案再自测刷题。">
 <meta property="og:url" content="https://216305.github.io/english-final-quiz/">
 <meta property="og:image" content="https://216305.github.io/english-final-quiz/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -132,8 +132,8 @@ details.card:not([open]) summary::after{content:"展开 ▾"}
 .opt.right .letter{background:var(--good);color:#fff}
 .opt.wrong{border-color:rgba(0,0,0,.45);border-style:dashed;background:linear-gradient(145deg,rgba(0,0,0,.06),rgba(0,0,0,.03))}
 .opt.wrong .letter{background:#8E8E93;color:#fff}
-.opt.dim{opacity:.55}
-.opt:disabled{cursor:default;opacity:.55}
+.opt.dim{opacity:.72}
+.opt:disabled{cursor:default;opacity:.78}
 .opt.right:disabled,.opt.wrong:disabled{opacity:1}
 .opt .used{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
 .answer-line{margin-top:14px;font-size:17px;border-radius:17px;padding:13px 17px;
@@ -161,6 +161,14 @@ textarea{width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.7
 .row.nav{padding-top:4px}
 .row.nav .btn{flex:1 1 auto}
 .hint{color:var(--muted);font-size:13px}
+.listen-tip{margin-top:12px;padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.65;text-align:left;
+  background:var(--accent-soft);border:1px solid var(--glass-border);border-left:4px solid var(--mark)}
+.listen-tip b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:2px}
+.feedback .listen-tip{flex:1 1 100%;margin-top:4px}
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.quiz-nav .btn{min-width:104px}
+.quiz-nav .btn:disabled{opacity:.38}
+#docView.doc-hide .listen-tip{display:none}
 .score-big{font-size:28px;font-weight:800;margin:4px 0 8px;letter-spacing:-.01em}
 .wronglist{margin:10px 0;padding-left:20px;line-height:1.9}
 .wronglist .ans{color:var(--good);font-weight:700}
@@ -603,7 +611,7 @@ details.doc-chapter:not([open])>summary::after{content:"展开 ▾"}
 .doc-entry:first-child{border-top:none}
 .doc-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .doc-title{font-weight:700;font-size:15px}
-.doc-weak{flex:none;font:inherit;font-size:12.5px;padding:6px 12px;min-height:34px;border-radius:999px;cursor:pointer;
+.doc-weak{flex:none;font:inherit;font-size:12.5px;padding:6px 12px;min-height:40px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(0,0,0,.22);background:rgba(255,255,255,.6);color:var(--ink)}
 .doc-weak[aria-pressed="true"]{font-weight:700;background:rgba(255,214,120,.75)}
 #docView.doc-hide .doc-fold{display:none}
@@ -645,6 +653,7 @@ details.doc-chapter:not([open])>summary::after{content:"展开 ▾"}
   body.module-doc main{display:none!important}
   #docView{display:block!important}
   #docView .doc-ans{filter:none!important;background:none!important;outline:none!important}
+  #docView.doc-hide .doc-ans:not(.revealed){filter:none!important;color:transparent!important;background:none!important;border-bottom:1.5px solid #999}
   details.doc-chapter{box-shadow:none;border:1px solid #ccc;background:#fff;break-inside:auto}
   .doc-entry{break-inside:avoid}
 }
@@ -841,7 +850,7 @@ html.touch-mode summary:focus-visible{outline:none!important}
    GitHub: barthy-koeln/scroll-snap-slider(154★ MIT "Mostly CSS slider with great
    performance")、bartdominiak/vue-snap(170★ MIT)、Grsmto/scroll-snap-carousel(72★ MIT)
    均以 CSS Scroll Snap 为核心；Swiper/Embla 仍是 JS 主线程拖动。借原理不抄码。 */
-.track-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+.track-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
   overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   padding:14px 0 20px;margin:-14px 0 -6px;box-sizing:border-box;
   height:calc(var(--snap-h,520px) + 34px)}
@@ -891,7 +900,7 @@ button.word-btn{display:flex;align-items:center;gap:6px;min-width:0;min-height:4
   background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.09);text-align:left}
 @media (prefers-color-scheme:dark){button.word-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}}
 button.word-btn .letter{flex:none;width:24px;height:24px;font-size:12.5px}
-button.word-btn .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.word-btn .w{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.15;font-size:12.5px}
 button.word-btn .used{flex:none;font-size:11px;color:#8e8e93;font-weight:700}
 button.word-btn.is-used{opacity:.48}
 button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,204,0,.25)}
@@ -938,7 +947,7 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
   <button type="button" class="btn" id="sheetBtn">速记表</button>
   <button type="button" class="btn" id="shareBtn">分享</button>
   <button type="button" class="btn" id="backupBtn">进度码</button>
-  <button type="button" class="btn" id="raceBtn" hidden>60秒竞速</button>
+  <button type="button" class="btn" id="raceBtn" hidden>60秒阅读竞速</button>
   <select id="orderSel" aria-label="选项顺序" hidden aria-hidden="true" tabindex="-1">
     <option value="shuffle" selected>选项打乱</option>
     <option value="original">选项原顺序</option>
@@ -988,7 +997,7 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
 <div id="toast" role="status" aria-live="polite"></div>
 <footer>
   背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。进度会自动保存，关掉再打开回到原地；标「不熟」和自测答错的自动进智能复习队列，连续答对两次移出。<br>
-  题目与答案按三份题库原文（选词第 4 套原题号 26–35）。单文件、不用联网，手机电脑双击就能打开。手机左右滑翻题；键盘：←/→ 翻题，空格遮住/显示，F 标记不熟；自测时按 A–D 或 1–4 选。
+  版本 2026-12-26（含听力分辨提醒、选词整套填、自测可翻上一题/下一题）。题目与答案按题库原文（选词第 4 套原题号 26–35）。单文件、不用联网，手机电脑双击就能打开；线上链接下架后请用离线文件。手机左右滑翻题；键盘：←/→ 翻题，空格遮住/显示，F 标记不熟；自测时按 A–D 或 1–4 选。
 </footer>
 </div>
 
@@ -1014,6 +1023,9 @@ const LISTENING = [
 let mode = "reading";          /* 题型 */
 let moduleMode = "written";    /* written | listening | doc */
 let prevModule = "written";    /* 文档覆盖层返回处 */
+const LISTEN_TIPS = {"1A": ["认准 reunited and married（重逢并结婚）；in love for 50 years 只是相爱50年，没说重逢结婚。记：50年后重逢结婚。", "认准 Yuan's daughter（Yuan的女儿）；Li's daughter 是姓氏对调，Li / Yuan 是本人。记：Yuan的女儿，不是Li的。", "Self-centered 是自我中心，四个里只有它是贬义；Intelligent聪明、Daring大胆、Respectful尊重人都是褒义。", "认准 rope（绳子）；truck卡车、boat船是交通工具，life jacket是救生衣。记：用绳子，不是开车开船。", "认准 more popular（越来越受欢迎），方向向上；less / decreasing 都是反义，only on the Internet 是把范围缩到网上。", "数字组合题：more than 80。记双大——more 加 80；不是70，也不是 less。", "认准 only as great as their enemies（和敌人一样伟大）；greater than 是程度夸大，比敌人更伟大。记 only as…as。"], "1B": ["认准 Honest（诚实）；Active积极、a good provider能养家、Successful成功说的是能干。记：诚实，不是成功。", "认准 provide for their family（养家）；avoid being at home 是躲开家，方向相反；buy what child wants 是买东西满足孩子。", "认准 selfish activities（自私的活动）；raising money筹钱、work outside在外工作都不是自私本身。", "认准 risk everything to protect（冒一切险保护孩子）；笼统的 selfless无私不够具体，not put themselves at risk 是反义。", "数字单位题：69 days。记六九加天；96是数字对调，weeks是单位换错。", "认准 one billion（十亿）；million是百万、thousand是千，two billion是二十亿。记：1个十亿。", "数字组合题：Two teaspoons 加 every two days。记双2——两茶匙、每两天；Three和every day都是改了一个数。", "认准 the miners and their families（矿工和家人）；rescuers是救援者，lost their lives是牺牲的人。记：不是救援者，也不是全选。"], "1C": ["认准 stretcher bearer（担架员，抬担架的人），这题选的是这个身份；别选成 doctor医生、blood donor献血者或 ambulance driver救护车司机。", "认准 blood bank（血库）；surgical tools是手术工具，两个工具选项互相打架。记 bank，存血的地方。", "认准 helped the less fortunate selflessly（无私帮助弱者）；build a hospital建医院、served in World War I参战都不是这句。", "认准 hundreds of years（数百年，模糊的大数）；100 years是整一百年，1,000 years是一千年。记 hundreds 带s。", "All of the above：wood carvings木雕、scrolls卷轴、wall paintings壁画三样全有，别只选一种，直接选 All of the above 这一项。", "认准 take care of babies at home（在家照看婴儿）；其余三项都是嗅探毒品武器、搜救这类工作犬的活。", "认准 defending the rights and principles of others（捍卫他人的权利和原则）；going against societal norms只是反对规范，不等于为别人出头。", "三词组合：love, wisdom and maturity。记口诀爱、智、熟；带 truth 或 freedom 的都是换了词。", "认准 led the French army against English occupation：贞德带法国人打英国人，先French后English；另一项法英正好对调，逃奴、克服身体挑战是其他女英雄的事迹。", "认准 independence of the Indian people（印度人民独立，甘地）；civil rights movement是美国民权运动，racial discrimination是种族歧视，别串台。"], "2A": ["两个点都要：China's rising importance（中国重要性上升）加 interconnected world（世界互联）；long history只是历史悠久，programs是学习项目。", "认准 tripled（三倍）；doubled是两倍，reached 830 / 200是到达某个具体数。记 tri- 就是三。", "认准 express unwanted love；cannot contact opposite sex是不能接触异性，cannot think independently是不能独立思考婚姻，都不是这句。", "认准 courting（年轻人谈恋爱求爱的方式受手机影响）；broken down social classes打破阶层、reliable way to know spouse靠谱地认识未来配偶都说过头了。", "数字题：About 3,500。7,000是翻倍，14,000再翻倍，1,700约一半。记三千五。", "认准 Technology is an enemy（科技是它语言的敌人）这句本身，它和常理反着，别凭常理改选；moribund濒危、few speak fluently很少人说得流利说的是语言现状。", "认准 need outside help to revive（需要外来帮助来复兴Siletz语）；extinct every two weeks是每两周灭绝一种语言的大背景。"], "2B": ["认准 acting differently（举止和平时不一样，总括说法）；ignoring不理人、rude无礼、one-word sentences单词回复都是具体表现，不是这句。", "认准 didn't meet as scheduled（没按约定见面，爽约）；isn't working with him是不合作，ignoring是不理人。", "三件套：listens, offers sympathy and helps（倾听、同情、帮忙）；带 disagrees 的是争辩，方向反了。记 sympathy。", "两个点都要：didn't contact to let him know（没提前联系说明）加 hasn't apologized（没道歉）；另一项也有没道歉，但说成了 ignored / avoiding（刻意无视躲避），还有两项扯到没做作业。", "两个担心都要：worried about the situation 加 nervous about facing professor；只说 meeting 或 unprofessional不专业都少了一半。", "认准 respects his professor, does not want Dr. Jackson to think less of him（尊重教授、怕被看低）；bad mark是怕低分，always late是怕被认为总迟到。", "两步都要：calming him down（先安抚）加 navigate his next steps（理清下一步）；只 listening倾听不够，questioning是追问。", "两个点都要：Asking for help（求助）加 keeping in communication（保持沟通）；只说 keeping in communication 的那项少了求助一半，leave early提前出门、polite and formal礼貌正式都不是主旨。"], "2C": ["认准 make noise without mouths（不用嘴也能发声），怪就怪在这里；tools工具、technology科技、television电视都不是。", "认准 ability to talk（说话）；write写、read读是读写，technology是科技。记 talk 用嘴。", "All of the above：facial expressions表情、bristling fur炸毛、bowed head or drooping tail低头垂尾，三样全有，直接选 All of the above 这一项。", "认准 family games（家庭游戏）；open communication开放沟通、nutritious有营养、free exchange自由交流都是晚餐的好处，不是games这句。", "认准字面项 Both A) and C)（指成绩好 good school performance 加沾毒品 addicted to drugs，不含谈恋爱）；选项打乱后也直接选写着 Both A) and C) 的那一项，别按新位置数A和C。", "认准 share opinions with each other（互相分享意见）；pay more attention多关注、gather more often多聚聚都不是分享意见。", "认准 Art（艺术）；Math数学、Science科学、English英语都是主科。记就是艺术这一科。", "认准 viewed as entertainment（被当成娱乐）；overlooked是被忽视，prefer art to science是更喜欢艺术，都不是entertainment这句。", "认准 explore the world in different ways（以不同方式探索世界）；最易混的是 explore different phenomena（探索不同现象），词都像但意思不同；express feelings是表达感情。", "认准 Art education deserves more attention（艺术教育应得到更多重视）。注意原题有两项文字完全相同，本自测点哪一项都算对；考试认这句内容。"], "3A": ["方向反着记：give in to excitement（顺着兴奋感）表现更好；relax away anxiety、calm down都是放松冷静，正好相反。", "认准 felt excited（说自己感到兴奋）；anxious焦虑、happy开心、calm平静都不是。记 excited 和上一题一对。", "All of the above：small working space空间小、requirement of precision要求精确、patient management管理病人，三样全有，直接选 All of the above 这一项。", "认准 work more than most other countries（工作比多数国家多）；more time off是假期更多，方向反了。", "认准 Reading（阅读）；Writing是写作，读和写别混；Xanax是抗焦虑药。记读，不是写。", "认准结果：five percent improvement（成绩提高5%）；write 10 minutes concerns是写10分钟担忧的过程，不是结果这句。", "认准 Test-related concerns（与考试有关的担忧）；anything you want随便写、prospective test result只写预期结果都不对。"], "3B": ["认准 stressing over studying so long, wasn't ready to stop（为学习紧张太久、停不下来）；doesn't know how to relax是不会放松，意思接近但不是这句。", "认准 Long-term stress（长期压力）；Short-term是短期，正好反义。记 long。", "认准 stop worrying about what he can't change and wait for results（别担心改不了的，等结果）；hang on坚持、don't stop别停都是反着来。", "认准 Learn to relax（学放松）；wait等、stop停、change改变都不是。记 relax。", "All of the above：missed train误火车、lost keys丢钥匙、couldn't find textbook找不到课本，三件倒霉事全有，直接选 All of the above 这一项。", "数字题：Three times，三次；Once一次、Twice两次、Four times四次。记3。", "三件套：listening, sympathizing, sharing her textbook（倾听、同情、借课本）；只 listening to complaining只是听抱怨，少了借课本。", "认准 calms down by talking about problems to Eva（向Eva倾诉后平静）；finds textbook找到课本不是他平静的原因。"], "3C": ["认准 get rid of stress（摆脱压力）；avoid stress是避免压力，understand是理解压力，都不是摆脱。", "认准 Taking action to protect yourself（采取行动保护自己）；assessing评估、figuring out弄清情况都还停在想，没行动。", "认准 Getting regular exercise（规律运动）；talking to friends、listening to music、writing journal都是倾诉放松类，只有运动不一样。", "All of the above：can do good有益、can do harm有害、can kill致命，三种全有，直接选 All of the above 这一项。", "认准 Suicide（自杀），四个里最严重的那个；competition for jobs工作竞争、worry about future担心未来都轻得多。", "认准 Prevention（预防，防在前面）；Treatment治疗、Cure治愈、Seeing a doctor看医生都是事后处理。", "认准 We are busier with our work（工作更忙了）；don't enjoy ourselves不会享受、new technologies新科技都不是这句。", "认准 Different people can withstand different amount（不同人能承受的压力量不同）；always harmful一律有害、can be avoided能避免都太绝对。", "认准 Not fearing stress（不害怕压力）；art of relaxation放松的艺术、control over performance掌控表现都不是不怕这句。", "认准 exposed to stress for a long time, health endangered（长期处在压力下危害健康）；remove stress from lives把压力彻底去掉做不到。"], "4A": ["认准 study whatever they wanted（想学什么就学什么，自由选）；told what to study是被指定学什么，正好反义。", "认准 Math is easy for her（数学对她容易）；enjoys anthropology是喜欢人类学，easy to understand English是英语好懂。", "认准 small talk（闲聊寒暄）；prayer祈祷、lecture讲课、taking attendance点名都不是闲聊。", "认准 guide to a course and what will be expected（课程指南加对学生的要求）；guide to university是大学指南，culture是文化指南。", "认准 Reverse culture shock（逆文化冲击，回国后反而不适应）；new interests新兴趣、independence独立都不是shock。", "认准 felt so different（感觉自己很不一样，侧重感受）；最易混的是 was a different person（变成了另一个人），everyone had changed是大家都变了。", "认准 more close-minded（更封闭）；friendlier更友好、less self-oriented更不自我、outside comfort zone走出舒适区都是开放方向，只有它反着。"], "4B": ["认准 doesn't want to share dormitory with someone she doesn't know（不想和陌生人合住宿舍）；live far住得远、go to Yale去耶鲁都不是。", "认准 what each roommate expected from the other（确立室友彼此的期望）；who would do more/less是谁做得多做得少。", "认准 time difference（时差）；free / cost less Skype是免费或便宜，woke up early是起得早，都不是时差。", "认准 get breakfast（出去吃早餐）；have coffee喝咖啡最容易混，sit down and talk坐下聊、student lounge学生休息室都不是。", "认准 wants to be with her family（想和家人在一起）；graduate sooner早毕业、work in New York在纽约工作都不是。", "认准 Volunteer work（志愿工作，属课外活动）；Courses课程、Grades成绩、Years of attendance就读年数都是学业记录，只有它格格不入。", "数字题：4 to 8 months in advance（提前4到8个月）；2、2 to 4、4 to 6范围都比它小。记最大范围4-8。", "固定搭配：Advanced standing；advanced credit、completed standing都是把两个词换搭混在一起的。记 advanced 加 standing。"], "4C": ["认准 F–1 Visa（F-1签证）；I-20 Form（题库里写作1–20 Form）是表格不是签证，Passport是护照。记 Visa 这个词。", "数字题：20 hours a week，每周20小时；12、17都少了，Unlimited不限时不对。记20。", "认准 completed their first year（完成第一年之后）；second year是第二年，completed studies是学业全部完成。", "认准 Knowledge of meal preparation（备餐做饭，属生活技能）；advanced English高级英语、problem-solving解决问题、modern practices专业实践都是学术或职场能力。", "认准 Accounting（会计）；Internal medicine内科、Environmental law环境法、Comparative literature比较文学都不是。", "认准 Students get personal attention（学生得到个人关注）；less instruction指导更少、more disruptions干扰更多都是负面说法。", "认准 Make an accurate estimate of overall cost（准确估算总费用）；ask other students问别人花了多少不是自己估算。", "方向别反：money does not need to be paid back（钱不用还）；must be paid back是必须还，正好反义。记 not。", "认准 Scholarships are different from grants（奖学金和助学金不同）；注意有一项写申请流程 similar（相似），和 different 正好对冲，别混；其余是奖学金本身的特点。", "两个点都要：interest rate and terms of the loan（利率加贷款条款）；只 terms少了利率，location / name of institution是机构地点名字。"]};
+function listenTip(unit,sec,i){ const a=LISTEN_TIPS[unit+sec]; return a && a[i] ? a[i] : ""; }
+function listenTipHTML(tip){ return tip ? `<div class="listen-tip"><b>分辨提醒 · 这么记</b>${esc(tip)}</div>` : ""; }
 let studyMode = "memorize";    /* memorize | quiz */
 let round = null;              /* 自测轮次 */
 let mem = null;                /* 背答案状态 */
@@ -1023,7 +1035,7 @@ let autoTimer = null;
 /* ---------- 不熟标记（存本机） ---------- */
 const WEAK_KEY = "englishFinalQuizWeakV1";
 let weakSet = new Set();
-try{ weakSet = new Set(JSON.parse(localStorage.getItem(WEAK_KEY) || "[]")); }catch(e){}
+try{ const w=JSON.parse(localStorage.getItem(WEAK_KEY) || "[]"); weakSet = new Set(Array.isArray(w)?w.filter(x=>typeof x==="string"):[]); }catch(e){}
 function saveWeak(){ try{ localStorage.setItem(WEAK_KEY, JSON.stringify([...weakSet])); }catch(e){} }
 function toggleWeak(id){
   if(weakSet.has(id)){ weakSet.delete(id); delete reviewState[id]; saveReview(); }
@@ -1035,11 +1047,17 @@ function toggleWeak(id){
 const STATE_KEY = "englishFinalQuizStateV2";
 const REVIEW_KEY = "englishFinalQuizReviewV1";
 let savedState = {};
-try{ savedState = JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); }catch(e){}
+try{ const v=JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); savedState = (v && typeof v==="object" && !Array.isArray(v)) ? v : {}; }catch(e){ savedState={}; }
 let reviewState = {};
-try{ reviewState = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}"); }catch(e){}
+try{ const v=JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
+  reviewState = (v && typeof v==="object" && !Array.isArray(v)) ? v : {};
+  Object.keys(reviewState).forEach(k=>{ const r=reviewState[k];
+    if(!r || typeof r!=="object") delete reviewState[k];
+    else { r.streak=Number(r.streak)||0; r.wrong=Number(r.wrong)||0; } });
+}catch(e){ reviewState={}; }
 function saveReview(){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(reviewState)); }catch(e){} }
 function saveState(){
+  if(typeof buildingPreview!=="undefined" && buildingPreview) return;
   try{
     const cur = (studyMode==="memorize" && mem && memCurrent()) ? memCurrent().id : null;
     const pos = Object.assign({}, savedState.pos || {});
@@ -1049,11 +1067,17 @@ function saveState(){
     savedState = {studyMode, mode, module:moduleMode, pos, hiddenByMode,
       order: $("orderSel") ? $("orderSel").value : savedState.order,
       fast: $("fastChk") ? $("fastChk").checked : savedState.fast,
-      quiz: (studyMode==="quiz" && round && !round.finished && !round.race && round.unit)
+      quiz: (studyMode==="quiz" && round && round.finished) ? null
+        : (studyMode==="quiz" && round && !round.finished && !round.race && round.unit)
         ? {type:round.type, unitN:round.unit.n || null,
+           unitIds: round.type==="translation" ? round.unit.map(x=>x.n) : undefined,
+           itemStates: round.items.map(it=>({c:it._chosenIdx,o:it._ok,m:it._mastered,t:it._text})),
+           right:round.right, answeredCount:round.answeredCount,
+           wrongKeys:round.wrong.map(it=>it.key),
            unitId: round.type==="listening" ? `l${round.unit.unit}${round.unit.sec}` : null,
            idx:round.idx,
            clozeFills:round.type==="cloze"&&!round.clozeSubmitted?round.clozeFills:undefined,
+           clozeDrafts:window.__clozeDrafts||undefined,
            clozeCur:round.type==="cloze"?round.clozeCur:undefined}
         : (studyMode==="quiz" && round && round.race) ? null : savedState.quiz,
       at:Date.now()};
@@ -1063,7 +1087,7 @@ function saveState(){
 function reviewAdd(id){
   if(!id) return;
   const r = reviewState[id] || {streak:0, wrong:0};
-  r.streak = 0; r.wrong = (r.wrong||0)+1; r.at = Date.now();
+  r.streak = 0; r.wrong = (r.wrong||0)+1; r.at = Date.now(); delete r.firstOkAt;
   reviewState[id] = r; saveReview();
 }
 function reviewCorrect(id){
@@ -1084,7 +1108,15 @@ function setTriState(id, state){
   else { weakSet.delete(id); delete reviewState[id]; saveReview(); }
   saveWeak();
 }
-function inReview(id){ return weakSet.has(id) || !!reviewState[id]; }
+function inReview(id){
+  if(weakSet.has(id) || reviewState[id]) return true;
+  if(/^l\d[A-C]$/.test(id)){
+    const pre=id+"-";
+    for(const k of weakSet) if(k.startsWith(pre)) return true;
+    return Object.keys(reviewState).some(k=>k.startsWith(pre));
+  }
+  return false;
+}
 function reviewCountFor(items){ return items.filter(it=>inReview(it.id)).length; }
 let toastTimer = null;
 function toast(msg){
@@ -1245,11 +1277,11 @@ function renderMemorize(){
     const x = it.x;
     const qhtml = x.qs.map((q,i)=>{
       const opts = Object.entries(q.options).map(([letter,text])=>{
-        const isAns = letter===q.answer;
+        const isAns = text===q.options[q.answer];
         if(mem.hidden) return `<div class="opt"><span class="letter">${letter}</span><span>${esc(text)}</span></div>`;
         return `<div class="opt${isAns?" right":" dim"}"><span class="letter">${letter}</span><span>${esc(text)}${isAns?" ✓":""}</span></div>`;
       }).join("");
-      return `<details class="card"><summary>第 ${i+1} 题 · <b>${mem.hidden?"？":esc(q.options[q.answer])}</b></summary><div class="opts">${opts}</div></details>`;
+      return `<details class="card"><summary>第 ${i+1} 题 · <b>${mem.hidden?"？":esc(q.options[q.answer])}</b></summary><div class="opts">${opts}</div>${mem.hidden?"":listenTipHTML(listenTip(x.unit,x.sec,i))}</details>`;
     }).join("");
     qbox.innerHTML = `
       <div class="meta">${esc(it.label)} · ${x.n} 题 · 记正确选项的内容，考试顺序会打乱${isWeak?'<span class="review-badge">待复习</span>':""}${memSpeedChip()}</div>
@@ -1379,7 +1411,7 @@ function pickUnit(type, selVal){
 }
 function buildItems(type, unit, onlyLabels, prevOrders){
   prevOrders = prevOrders || {};
-  const original = $("orderSel").value === "original";
+  const original = mode!=="mixed" && $("orderSel").value === "original"; /* 综合里阅读强制打乱，不继承阅读页开关；选词永远原顺序 */
   let items = [];
   if(type==="reading"){
     items = unit.questions.map(q=>({
@@ -1396,11 +1428,11 @@ function buildItems(type, unit, onlyLabels, prevOrders){
     items = unit.qs.map((q,i)=>{
       const texts = ["A","B","C","D"].map(L=>q.options[L]);
       return {
-        kind:"choice", id:`l${unit.unit}${unit.sec}`,
+        kind:"choice", id:`l${unit.unit}${unit.sec}-${i+1}`,
         label:`听力 Unit ${unit.unit} Part D · Section ${unit.sec} · 第 ${i+1} 题`,
         stem:`第 ${i+1} 题的正确答案是哪一项？（选项已打乱，认内容）`,
-        options: shuffle(texts.slice()),
-        correct:q.options[q.answer], key:i+1
+        options: shuffledOptions(texts.slice()),
+        correct:q.options[q.answer], key:i+1, tip:listenTip(unit.unit,unit.sec,i)
       };
     });
   }else{
@@ -1432,8 +1464,8 @@ function startRound(opts){
   round = {type, unit, items, idx:Math.min(opts.restoreIdx||0, Math.max(items.length-1,0)), right:0, wrong:[], answered:false,
            results:{}, baseUsed, t0:Date.now(), finished:false, id:Math.random(),
            baseTotal:type==="cloze"?10:items.length, streak:0, bestStreak:0, qStart:Date.now(), answeredCount:0,
-           clozeFills:Object.assign({}, opts.clozeFills||{}),
-           clozeCur:opts.clozeCur||1, clozeSubmitted:false, clozeRight:0, clozeOpen:false};
+           clozeFills:Object.assign({}, opts.clozeFills || (type==="cloze" && (window.__clozeDrafts||{})[unit.n]||{}).fills || {}),
+           clozeCur:opts.clozeCur || (type==="cloze" && (window.__clozeDrafts||{})[unit.n]||{}).cur || 1, clozeSubmitted:false, clozeRight:0, clozeOpen:false};
   clearInterval(timerInt);
   timerInt = setInterval(tick, 500); tick();
   renderContext();
@@ -1446,13 +1478,7 @@ function startRace(){
   DATA.reading.forEach(r=>r.questions.forEach(q=>pool.push({
     kind:"choice", id:`r${r.n}-${q.n}`, label:`Passage ${r.n} · 第 ${q.n} 题`, stem:q.stem,
     options:shuffledOptions(Object.values(q.options)), correct:q.answerText, key:q.n})));
-  DATA.cloze.forEach(c=>Object.keys(c.answers).forEach(k=>{
-    const blank = Number(k);
-    pool.push({kind:"choice", words:true, id:`c${c.n}`, blank,
-      label:`选词第 ${c.n} 套 · 第 ${c.origNums[blank-1]} 空`,
-      stem:`第 ${c.origNums[blank-1]} 空填哪个词？（凭记忆抢答）`,
-      options:Object.values(c.options), correct:c.answers[k], key:blank});
-  }));
+  /* 选词不进竞速：选词自测整套10空一次填完，词库A-O原顺序，不随机抽单空 */
   const items = shuffle(pool);
   round = {type:"race", unit:null, items, idx:0, right:0, wrong:[], answered:false,
            results:{}, baseUsed:new Set(), t0:Date.now(), finished:false, id:Math.random(),
@@ -1463,7 +1489,7 @@ function startRace(){
   $("context").innerHTML = ""; delete $("context").dataset.ctxKey;
   renderQuestion();
   window.scrollTo({top:0});
-  toast("60秒竞速开始，答对连击加速！");
+  toast("60秒阅读竞速开始，选项打乱，答对连击加速！");
 }
 let _tickStatus = "", _tickWidth = "";
 function tickWrite(status, width){
@@ -1531,11 +1557,24 @@ function usedWords(){
   Object.values(round.results).forEach(r=>used.add(r.correct));
   return used;
 }
+function quizNavHTML(){
+  if(!round || round.race || round.items.length<2) return "";
+  const last = round.idx===round.items.length-1;
+  return `<div class="quiz-nav">
+    <button type="button" class="btn" id="prevQBtn" ${round.idx===0?"disabled":""}>← 上一题</button>
+    <span class="hint">第 ${round.idx+1} / ${round.items.length} 题</span>
+    <button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题 →"}</button></div>`;
+}
+function bindQuizNav(){
+  const pv=$("prevQBtn"), nx=$("nextBtn");
+  if(pv) pv.addEventListener("click", prev);
+  if(nx) nx.addEventListener("click", next);
+}
 function renderQuestion(){
   const qbox = $("question");
   if(round.idx >= round.items.length){ renderEnd(); return; }
   const it = round.items[round.idx];
-  round.answered = it.kind==="clozeAll" ? !!round.clozeSubmitted : false;
+  round.answered = it.kind==="clozeAll" ? !!round.clozeSubmitted : (it._chosenIdx!=null || it._mastered!=null);
   if(it.kind==="clozeAll"){ renderClozeAll(); tick(); schedulePreviews(); return; }
   refreshClozeContext();
   round.qStart = Date.now();
@@ -1550,9 +1589,12 @@ function renderQuestion(){
         <button type="button" class="btn primary" id="revealBtn">看参考译文</button>
         <span class="hint">对照后诚实标记，标记为「还不熟」的会在错题重练里再出现。</span>
       </div>
-      <div id="refBox"></div>`;
+      <div id="refBox"></div>${quizNavHTML()}`;
     const ta = $("transInput");
+    if(it._text) ta.value = it._text;
+    bindQuizNav();
     ta.addEventListener("input", ()=>{
+      it._text = ta.value;
       const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
       $("wordCount").textContent = n ? `（已写 ${n} 词）` : "";
     });
@@ -1572,9 +1614,11 @@ function renderQuestion(){
     return;
   }
   const used = round.type==="cloze" ? usedWords() : new Set();
+  const done = it._chosenIdx!=null;
   const optsHTML = it.options.map((text,i)=>{
     const isUsed = used.has(text) && text !== it.correct;
-    return `<button type="button" class="opt" data-i="${i}" ${isUsed?"disabled":""}>
+    const cls = done ? (text===it.correct?" right":i===it._chosenIdx?" wrong":"") : "";
+    return `<button type="button" class="opt${cls}" data-i="${i}" ${isUsed||done?"disabled":""}>
       <span class="letter">${LETTERS[i]}</span><span>${esc(text)}</span>
       ${isUsed?'<span class="used">已用</span>':""}</button>`;
   }).join("");
@@ -1582,10 +1626,12 @@ function renderQuestion(){
     <div class="meta">${esc(it.label)} · ${it.words?"选项原顺序 · 记正确答案":round.type==="listening"?"选项已随机打乱":$("orderSel").value==="original"?"选项原顺序":"选项已随机打乱"}</div>
     <div class="stem">${esc(it.stem)}</div>
     <div class="opts${it.words?" words":""}">${optsHTML}</div>
-    <div class="feedback" id="feedback" aria-live="polite"></div>`;
+    <div class="feedback" id="feedback" aria-live="polite">${done?(it._ok?'<span class="ok">答对了</span>':`<span class="bad">答错了</span><span>正确答案是 ${esc(it.correct)}</span>`)+(it.tip?listenTipHTML(it.tip):""):""}</div>
+    ${quizNavHTML()}`;
   qbox.querySelectorAll(".opt").forEach(btn=>{
     btn.addEventListener("click", ()=>pick(Number(btn.dataset.i)));
   });
+  bindQuizNav();
   tick();
   schedulePreviews();
 }
@@ -1651,10 +1697,17 @@ function renderClozeAll(){
   });
   const cb = $("clozeClearBtn");
   if(cb) cb.addEventListener("click", ()=>{
-    delete round.clozeFills[round.clozeCur]; renderClozeAll(); saveState(); tick();
+    delete round.clozeFills[round.clozeCur]; saveClozeDraft(); renderClozeAll(); saveState(); tick();
   });
   const sb = $("clozeSubmitBtn");
   if(sb) sb.addEventListener("click", submitClozeAll);
+}
+function saveClozeDraft(){
+  if(!round || round.type!=="cloze" || round.clozeSubmitted) return;
+  window.__clozeDrafts = window.__clozeDrafts || {};
+  if(Object.keys(round.clozeFills).length)
+    window.__clozeDrafts[round.unit.n] = {fills:Object.assign({}, round.clozeFills), cur:round.clozeCur};
+  else delete window.__clozeDrafts[round.unit.n];
 }
 function clozePickWord(word){
   if(!round || round.clozeSubmitted) return;
@@ -1669,7 +1722,7 @@ function clozePickWord(word){
   const blanks = clozeBlanks();
   const nextEmpty = blanks.find(b=>b>cur && !fills[b]) ?? blanks.find(b=>!fills[b]);
   if(nextEmpty !== undefined) round.clozeCur = nextEmpty;
-  buzz();
+  buzz(); saveClozeDraft();
   renderClozeAll(); saveState(); tick();
 }
 function submitClozeAll(){
@@ -1677,6 +1730,7 @@ function submitClozeAll(){
   const unit = round.unit, blanks = clozeBlanks();
   if(Object.keys(round.clozeFills).length < blanks.length) return;
   round.clozeSubmitted = true;
+  if(window.__clozeDrafts) delete window.__clozeDrafts[unit.n];
   round.answered = true;
   const wrongBlanks = blanks.filter(b=>round.clozeFills[b]!==unit.answers[String(b)]);
   round.clozeRight = blanks.length - wrongBlanks.length;
@@ -1705,6 +1759,7 @@ function pick(i){
   round.answered = true;
   const chosen = it.options[i];
   const ok = chosen === it.correct;
+  it._chosenIdx = i; it._ok = ok;
   const qid = quizItemId(it);
   const answerMs = Date.now() - (round.qStart||Date.now());
   round.answeredCount = (round.answeredCount||0)+1;
@@ -1734,20 +1789,23 @@ function pick(i){
   refreshClozeContext();
   const last = round.idx === round.items.length-1;
   const fast = ok && (round.race || $("fastChk").checked) && !last;
+  const showTip = !!it.tip && (!ok || it.retry || weakSet.has(qid) || answerMs>=3000);
   $("feedback").innerHTML =
-    (ok ? `<span class="ok">${answerMs<3000?"闪电答对":answerMs<6000?"疾风答对":"答对了"} ${(answerMs/1000).toFixed(1)}秒${round.streak>=2?` <span class="streak-pop">连对 x${round.streak}</span>`:""}${fast?"，冲下一题…":""}</span>`
+    (ok ? `<span class="ok">${answerMs<3000?"闪电答对":answerMs<6000?"疾风答对":"答对了"} ${(answerMs/1000).toFixed(1)}秒${round.streak>=2?` <span class="streak-pop">连对 x${round.streak}</span>`:""}${fast?(showTip?"，看完提醒自动下一题":"，冲下一题…"):""}</span>`
         : `<span class="bad">答错了</span><span>正确答案是 ${LETTERS[correctIdx]}. ${esc(it.correct)}${round.type==="reading"?"，已加入智能复习，稍后重现":"，已加入智能复习"}</span>`) +
+    (showTip ? listenTipHTML(it.tip) : "") +
     (ok && !round.race ? `<button type="button" class="btn" id="guessBtn">蒙的，标不熟</button>` : "") +
-    `<button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题"}</button>`;
+    (round.race ? `<button type="button" class="btn primary" id="nextBtn">${last?"看结果":"下一题"}</button>` : "");
   layoutSnap(); /* 已答题：下一槽从露边展开为整页，可滑过去 */
+  if(showTip) requestAnimationFrame(()=>{ const fb=$("feedback"); if(fb) fb.scrollIntoView({block:"end",behavior:"smooth"}); });
   const gb = $("guessBtn");
   if(gb) gb.addEventListener("click", ()=>{ clearTimeout(autoTimer); weakSet.add(qid); saveWeak(); reviewAdd(qid); gb.disabled=true; gb.textContent="已标不熟"; });
-  $("nextBtn").addEventListener("click", next);
+  if(round.race) $("nextBtn").addEventListener("click", next);
   if(fast){
     const rid = round.id, ridx = round.idx;
-    autoTimer = setTimeout(()=>{ if(round && round.id===rid && round.idx===ridx && studyMode==="quiz") next(); }, round.race?320:round.streak>=5?340:round.streak>=3?450:650);
+    autoTimer = setTimeout(()=>{ if(round && round.id===rid && round.idx===ridx && studyMode==="quiz" && moduleMode!=="doc") next(); }, showTip?2200:round.race?320:round.streak>=5?800:round.streak>=3?1000:1300);
   }else{
-    $("nextBtn").focus({preventScroll:true});
+    const nb=$("nextBtn"); if(nb) nb.focus({preventScroll:true});
   }
   tick();
 }
@@ -1755,6 +1813,7 @@ function markTranslation(mastered){
   if(round.answered) return;
   round.answered = true;
   const it = round.items[round.idx];
+  it._mastered = mastered;
   const qid = quizItemId(it);
   round.answeredCount = (round.answeredCount||0)+1;
   if(mastered){ if(!it.retry) round.right++; round.streak=(round.streak||0)+1;
@@ -1779,6 +1838,17 @@ function next(){
   if(!round || round.finished) return;
   trackGo(1, nextStep);
 }
+function prevStep(){
+  if(!round || round.finished || round.idx<=0) return;
+  round.idx--;
+  renderQuestion();
+  tick();
+}
+function prev(){
+  clearTimeout(autoTimer);
+  if(!round || round.finished || round.idx<=0) return;
+  trackGo(-1, prevStep);
+}
 function speedRank(secPerQ, acc){
   if(acc>=0.9 && secPerQ<=4) return "S";
   if(acc>=0.8 && secPerQ<=7) return "A";
@@ -1788,6 +1858,7 @@ function speedRank(secPerQ, acc){
 function renderEnd(){
   clearSlots();
   round.finished = true;
+  saveState();
   clearInterval(timerInt);
   document.body.classList.remove("hot");
   $("question").classList.remove("hot");
@@ -1800,10 +1871,10 @@ function renderEnd(){
   if(round.race){
     const acc = round.answeredCount ? round.right/round.answeredCount : 0;
     let best = 0;
-    try{ best = Number(localStorage.getItem("englishFinalQuizRaceBest")||0); }catch(e){}
+    try{ best = Number(localStorage.getItem("englishFinalQuizRaceBestV2")||0); }catch(e){}
     const isRecord = round.right > best;
     if(isRecord){ best = round.right;
-      try{ localStorage.setItem("englishFinalQuizRaceBest", String(best)); }catch(e){} }
+      try{ localStorage.setItem("englishFinalQuizRaceBestV2", String(best)); }catch(e){} }
     raceHTML = `<div class="rank-big">${round.right} 题</div>
       <div class="hint">60秒竞速 · 正确率 ${Math.round(acc*100)}% · 最高连对 x${round.bestStreak||0}
       · 本机最佳 ${best} 题${isRecord?" · 新纪录！":""}</div>`;
@@ -1817,8 +1888,11 @@ function renderEnd(){
         ? `<li>${esc(it.label)}：${esc(it.zh.slice(0,42))}……</li>`
         : `<li>${esc(it.label)}，正确答案 <span class="ans">${esc(it.correct)}</span></li>`
       ).join("") + `</ul>`;
-  }else{
+  }else if(round.right >= total){
     wrongHTML = `<p class="feedback"><span class="ok">全对，这一轮拿下了。</span></p>`;
+  }else{
+    const un = round.items.filter(it=>!it.retry && ((it.kind==="choice"&&it._chosenIdx==null)||(it.kind==="translation"&&it._mastered==null))).length;
+    wrongHTML = `<p class="feedback"><span>本轮没有答错的${un?`，还有 ${un} 题未答，可再来一轮补上`:""}。</span></p>`;
   }
   const accAll = round.answeredCount ? round.right/Math.max(round.answeredCount,1) : 0;
   const secPerQ = round.answeredCount ? sec/round.answeredCount : sec;
@@ -1829,9 +1903,17 @@ function renderEnd(){
     · 速度评级 ${speedRank(secPerQ, accAll)}${round.wrong.length?" · 错题已自动进入智能复习队列，连续答对两次移出":""}</div>`}
     ${wrongHTML}
     <div class="row">
+      ${round.items.some(it=>!it.retry && ((it.kind==="choice"&&it._chosenIdx==null)||(it.kind==="translation"&&it._mastered==null))) && !round.race?'<button type="button" class="btn primary" id="backUnBtn">返回补做未答</button>':""}
       ${round.wrong.length && !round.race?'<button type="button" class="btn primary" id="retryBtn">错题重练</button>':""}
       <button type="button" class="btn${round.wrong.length && !round.race?"":" primary"}" id="againBtn">${round.race?"再来一局竞速":"再来一轮随机"}</button>
     </div>`;
+  const backUn = $("backUnBtn");
+  if(backUn) backUn.addEventListener("click", ()=>{
+    round.finished=false;
+    round.idx=round.items.findIndex(it=>!it.retry && ((it.kind==="choice"&&it._chosenIdx==null)||(it.kind==="translation"&&it._mastered==null)));
+    clearInterval(timerInt); timerInt=setInterval(tick,500);
+    renderQuestion(); tick(); saveState();
+  });
   const retry = $("retryBtn");
   if(retry) retry.addEventListener("click", ()=>{
     const prevOrders = {};
@@ -1886,7 +1968,7 @@ function unitOptions(){
   sel.innerHTML = opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
   $("startBtn").textContent = studyMode==="memorize" ? "开始背" : "开始刷题";
   $("sheetBtn").hidden = studyMode!=="memorize";
-  const showOrder = studyMode==="quiz" && mode!=="translation" && mode!=="listening" && mode!=="cloze";
+  const showOrder = studyMode==="quiz" && mode==="reading";
   $("orderSel").hidden = true;
   $("orderPickBtn").hidden = !showOrder;
   syncPickLabels();
@@ -2033,13 +2115,16 @@ $("orderSel").addEventListener("change", ()=>{ saveState(); if(studyMode==="quiz
 $("fastChk").addEventListener("change", saveState);
 
 $("shareBtn").addEventListener("click", async ()=>{
-  const url = "https://216305.github.io/english-final-quiz/";
-  const text = "英语期末自测：考试原题原答案，阅读50题·选词100空·汉译英10篇，先背答案再自测刷题。";
+  const offline = location.protocol==="file:" || location.protocol==="content:";
+  const url = offline ? "" : "https://216305.github.io/english-final-quiz/?v=20261226";
+  const text = offline
+    ? "英语期末自测离线版：阅读50题·选词100空·汉译英10篇·听力Part D 100题带分辨提醒。线上链接已下架，请直接转发离线HTML文件。"
+    : "英语期末自测：阅读50题·选词100空·汉译英10篇·听力Part D 100题带分辨提醒，先背答案再自测刷题。链接明晚下架，记得保存离线版。";
   if(navigator.share){
     try{ await navigator.share({title:"英语期末自测 · 背答案刷题", text, url}); return; }
     catch(e){ if(e && e.name==="AbortError") return; }
   }
-  const full = text + " " + url;
+  const full = url ? text + " " + url : text;
   try{ await navigator.clipboard.writeText(full); toast("分享文案已复制，粘贴到微信/QQ就行"); }
   catch(e){
     const ta = document.createElement("textarea");
@@ -2063,7 +2148,10 @@ document.addEventListener("keydown", e=>{
     else if(e.key==="f" || e.key==="F"){ const it=memCurrent(); if(it){ toggleWeak(it.id); renderMemorize(); } }
     return;
   }
-  if(!round || round.answered || round.finished) return;
+  if(!round || round.finished) return;
+  if(e.key==="ArrowRight"){ next(); return; }
+  if(e.key==="ArrowLeft"){ prev(); return; }
+  if(round.answered) return;
   const it = round.items[round.idx];
   if(!it || it.kind!=="choice") return;
   let i = -1;
@@ -2206,10 +2294,12 @@ function neighborKey(dir){
     const vis = memVisibleItems();
     return vis.length >= 2 ? memKeyOf(vis, mem.idx + dir) : "";
   }
-  if(studyMode==="quiz" && round && !round.finished && dir > 0)
-    return round.idx + 1 < round.items.length
+  if(studyMode==="quiz" && round && !round.finished){
+    if(dir > 0) return round.idx + 1 < round.items.length
       ? "q:" + round.id + ":" + (round.idx + 1)
       : "q:end:" + round.id;
+    if(dir < 0 && round.idx > 0) return "q:" + round.id + ":" + (round.idx - 1);
+  }
   return "";
 }
 function schedulePreviews(){
@@ -2226,6 +2316,34 @@ function schedulePreviews(){
     else run();
   }, 60);
 }
+function rebindQuizCurrent(){
+  qEl.querySelectorAll(".opt").forEach(btn=>{
+    btn.addEventListener("click", ()=>pick(Number(btn.dataset.i)));
+  });
+  bindQuizNav();
+  const nb=$("nextBtn"); if(nb && round && round.race) nb.addEventListener("click", next);
+  const gb=$("guessBtn");
+  if(gb && !gb.disabled){
+    const qid=quizItemId(round.items[round.idx]);
+    gb.addEventListener("click", ()=>{ clearTimeout(autoTimer); weakSet.add(qid); saveWeak();
+      reviewAdd(qid); gb.disabled=true; gb.textContent="已标不熟"; });
+  }
+  const ta=$("transInput"), it=round && round.items[round.idx];
+  if(ta && it){
+    ta.addEventListener("input", ()=>{ it._text=ta.value;
+      const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
+      const wc=$("wordCount"); if(wc) wc.textContent=n?`（已写 ${n} 词）`:""; });
+    const rv=$("revealBtn");
+    if(rv && !rv.disabled) rv.addEventListener("click", ()=>{
+      $("refBox").innerHTML=`<div class="ref">${esc(it.en)}</div>
+        <div class="row"><button type="button" class="btn primary" id="masterBtn">已掌握</button>
+        <button type="button" class="btn" id="weakBtn2">还不熟</button></div>`;
+      rv.disabled=true;
+      $("masterBtn").addEventListener("click", ()=>markTranslation(true));
+      $("weakBtn2").addEventListener("click", ()=>markTranslation(false));
+    });
+  }
+}
 function buildPreviews(force){
   if(buildingPreview || snapBusy()) return;
   if(moduleMode === "doc"){ clearSlots(); return; }
@@ -2236,18 +2354,34 @@ function buildPreviews(force){
       const vis = memVisibleItems();
       if(vis.length < 2 || !memCurrent()){ clearSlots(); return; }
       const saveIdx = mem.idx;
+      const currHTML = qEl.innerHTML;
+      let builtAny = false;
       const ctxDet = $("context").querySelector("details");
       const ctxOpen = ctxDet ? ctxDet.open : null;
       const ctxPass = $("context").querySelector(".passage");
       const ctxScroll = ctxPass ? ctxPass.scrollTop : 0;
       [-1, 1].forEach(dir=>{
+        const el = dir < 0 ? slotPrev : slotNext;
+        const key = memKeyOf(vis, saveIdx + dir);
+        if(el.dataset.key === key && el.innerHTML) return;
+        builtAny = true;
         mem.idx = ((saveIdx + dir) % vis.length + vis.length) % vis.length;
         renderMemorize();
-        setSlot(dir < 0 ? slotPrev : slotNext,
-                snapshotHTML(qEl.innerHTML), memKeyOf(vis, saveIdx + dir));
+        setSlot(el, snapshotHTML(qEl.innerHTML), key);
       });
       mem.idx = saveIdx;
-      renderMemorize();
+      if(builtAny){
+        qEl.innerHTML = currHTML; /* 当前卡原样恢复，不重画防闪烁 */
+        const it = memCurrent();
+        qEl.querySelectorAll("[data-tri]").forEach(b=>b.addEventListener("click", ()=>{
+          if(!it) return;
+          setTriState(it.id, b.dataset.tri); buzz();
+          toast(b.dataset.tri==="remembered"?"已记为记住":b.dataset.tri==="fuzzy"?"已记为模糊，进复习队列":"已记为不会，进复习队列");
+          if(b.dataset.tri==="remembered") memMove(1); else renderMemorize();
+        }));
+        const ow = $("onlyWeakBtn");
+        if(ow) ow.addEventListener("click", ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); });
+      }
       if(ctxOpen !== null){
         const det = $("context").querySelector("details");
         if(det) det.open = ctxOpen;
@@ -2256,42 +2390,40 @@ function buildPreviews(force){
       }
     }else if(studyMode === "quiz"){
       if(!round || round.finished){ clearSlots(); return; }
-      if(round.idx + 1 >= round.items.length){
-        setSlot(slotNext,
-          `<div class="meta">本轮结果</div><div class="stem">答完啦，看结果 →</div>`,
-          neighborKey(1));
-        return;
-      }
       if(round.answered && !force) return; /* 已答题沿用答题前预渲染，不打扰反馈 */
-      const saveIdx = round.idx, saveQStart = round.qStart;
+      const saveIdx = round.idx, saveQStart = round.qStart, saveAnswered = round.answered;
       const currHTML = qEl.innerHTML;
       const ta = $("transInput"), taVal = ta ? ta.value : null;
-      round.idx = saveIdx + 1;
-      renderQuestion();
-      setSlot(slotNext, snapshotHTML(qEl.innerHTML),
-              "q:" + round.id + ":" + (saveIdx + 1));
-      round.idx = saveIdx;
-      if(round.answered){
-        /* 恢复已答题界面原样并重绑反馈按钮 */
-        qEl.innerHTML = currHTML;
-        round.qStart = saveQStart;
-        const nb = $("nextBtn");
-        if(nb) nb.addEventListener("click", next);
-        const gb = $("guessBtn");
-        if(gb && !gb.disabled){
-          const qid = quizItemId(round.items[round.idx]);
-          gb.addEventListener("click", ()=>{
-            clearTimeout(autoTimer); weakSet.add(qid); saveWeak();
-            reviewAdd(qid); gb.disabled = true; gb.textContent = "已标不熟";
-          });
+      let builtAny = false;
+      [-1, 1].forEach(dir=>{
+        const ni = saveIdx + dir;
+        if(ni < 0){ setSlot(slotPrev, "", ""); return; }
+        if(ni >= round.items.length){
+          if(slotNext.dataset.key !== "q:end:" + round.id){
+            setSlot(slotNext,
+              `<div class="meta">本轮结果</div><div class="stem">答完啦，看结果 →</div>`,
+              "q:end:" + round.id);
+          }
+          return;
         }
-      }else{
+        const el = dir < 0 ? slotPrev : slotNext;
+        const key = "q:" + round.id + ":" + ni;
+        if(el.dataset.key === key && el.innerHTML) return;
+        builtAny = true;
+        round.idx = ni;
         renderQuestion();
-        round.qStart = saveQStart;
-        if(taVal){
-          const nta = $("transInput");
-          if(nta){ nta.value = taVal; nta.dispatchEvent(new Event("input")); }
-        }
+        setSlot(el, snapshotHTML(qEl.innerHTML), key);
+      });
+      if(!builtAny){ round.idx = saveIdx; round.answered = saveAnswered; return; }
+      round.idx = saveIdx;
+      round.answered = saveAnswered;
+      /* 当前卡原样恢复并重绑，不整卡重画防闪烁 */
+      qEl.innerHTML = currHTML;
+      round.qStart = saveQStart;
+      rebindQuizCurrent();
+      if(taVal){
+        const nta = $("transInput");
+        if(nta) nta.value = taVal;
       }
     }
   }finally{ buildingPreview = false; }
@@ -2310,7 +2442,7 @@ function ensurePreview(dir){
    JS 只在停靠后提交切题。未答题时下一槽只露 72px 边，防滑跳题；
    背答案两边整页（首末循环，与点击一致）。 */
 const snapView = $("trackViewport");
-let snapPending = null, snapGuard = false, snapScrollTimer = 0,
+let snapPending = null, snapGuard = false, snapScrollTimer = 0, lastSnapScrollAt = 0, snapSamples = [], snapTouchStart = null, snapTouchLast = null, lastSnapCommitAt = 0,
     snapProgBase = null, snapCenter = 0;
 function snapStep(){ return (snapView.clientWidth || window.innerWidth) + TRACK_GAP; }
 function snapBusy(){
@@ -2327,16 +2459,17 @@ function layoutSnap(){
   const on = snapEnabled();
   snapView.classList.toggle("snap-off", !on);
   /* 槽宽：可去的方向整页，不可去只露边 */
-  const prevFull = studyMode === "memorize" && on;
+  const prevFull = on && (studyMode === "memorize" ||
+    (studyMode === "quiz" && round && !round.race && round.idx > 0));
   const nextFull = on && (studyMode === "memorize" ||
-    (studyMode === "quiz" && round && round.answered));
+    (studyMode === "quiz" && round && (round.answered || !round.race)));
   slotPrev.classList.toggle("slot-peek", !prevFull);
   slotNext.classList.toggle("slot-peek", !nextFull);
   /* 容器高度跟当前卡，邻卡等高裁切，不跳布局 */
   const h = qEl.offsetHeight;
   if(h) snapView.style.setProperty("--snap-h", h + "px");
   snapCenter = (prevFull ? snapStep() : 72 + TRACK_GAP);
-  if(!snapPending && !snapGuard &&
+  if(!snapPending && !snapGuard && Date.now()-lastSnapScrollAt > 250 &&
      Math.abs(snapView.scrollLeft - snapCenter) > 1)
     snapView.scrollLeft = snapCenter;
 }
@@ -2352,6 +2485,8 @@ function settleTrackAnim(){ /* 兼容旧调用：有待提交的点击切题则�
   if(snapPending) commitSnap(snapPending.dir, snapPending.goFn);
 }
 function commitSnap(dir, goFn){
+  clearTimeout(snapScrollTimer);
+  lastSnapCommitAt = Date.now();
   if(snapGuard && !snapPending) return;
   snapPending = null;
   clearTimeout(snapScrollTimer);
@@ -2366,6 +2501,7 @@ function commitSnap(dir, goFn){
   requestAnimationFrame(()=>{ snapGuard = false; schedulePreviews(); });
 }
 function trackGo(dir, goFn){
+  clearTimeout(autoTimer);
   if(reducedMotion() || !snapEnabled()){
     goFn(); resetTrack(); schedulePreviews(); return;
   }
@@ -2384,13 +2520,20 @@ function trackGo(dir, goFn){
 function swipeCanGo(dir){
   if(!snapEnabled()) return false;
   if(studyMode === "memorize") return true; /* 循环，与点击一致 */
-  return dir > 0 && !!(round && round.answered);
+  if(!round) return false;
+  if(round.race) return dir > 0 && !!round.answered;
+  return dir > 0 || round.idx > 0;
 }
 function snapSettle(){
   if(snapGuard) return;
+  if(Date.now() - lastSnapCommitAt < 350) return;
+  if(snapTouchStart && snapTouchLast &&
+     Math.abs(snapTouchLast[1]-snapTouchStart[1]) > Math.abs(snapTouchLast[0]-snapTouchStart[0]) * 1.2){
+    snapView.scrollTo({left:snapCenter, behavior:"smooth"}); return;
+  }
   const off = snapView.scrollLeft - snapCenter;
   const step = snapStep();
-  if(Math.abs(off) < step * 0.5){
+  if(Math.abs(off) < step * 0.18){
     /* 没翻过去：原生 snap 已回中或露边停靠，滑回中心 */
     if(Math.abs(off) > 1)
       snapView.scrollTo({left: snapCenter, behavior: reducedMotion() ? "auto" : "smooth"});
@@ -2402,26 +2545,64 @@ function snapSettle(){
   if(snapPending && snapPending.dir === dir){
     commitSnap(dir, snapPending.goFn);
   }else if(swipeCanGo(dir)){
-    commitSnap(dir, studyMode === "memorize" ? ()=>memStep(dir) : nextStep);
+    clearTimeout(autoTimer);
+    commitSnap(dir, studyMode === "memorize" ? ()=>memStep(dir) : dir > 0 ? nextStep : prevStep);
   }else{
     snapPending = null;
     snapView.scrollTo({left: snapCenter, behavior: "smooth"});
   }
 }
 snapView.addEventListener("scroll", ()=>{
+  lastSnapScrollAt = Date.now();
   if(snapGuard) return;
   if(snapProgBase === null) snapProgBase = progBase();
   const off = snapView.scrollLeft - snapCenter;
+  snapSamples.push([Date.now(), snapView.scrollLeft]);
+  if(snapSamples.length > 8) snapSamples.shift();
   setProgFollow(-off, snapProgBase, progDelta());
   clearTimeout(snapScrollTimer);
   snapScrollTimer = setTimeout(snapSettle, 130); /* 停靠判定兜底 */
 }, {passive:true});
 if("onscrollend" in window)
   snapView.addEventListener("scrollend", ()=>{ clearTimeout(snapScrollTimer); snapSettle(); });
-snapView.addEventListener("pointerdown", ()=>{ snapProgBase = progBase(); }, {passive:true});
+snapView.addEventListener("pointerdown", ()=>{ snapProgBase = progBase(); snapSamples = []; }, {passive:true});
+function snapPointerUp(){
+  if(snapGuard || snapPending || !snapEnabled()) return;
+  if(Date.now() - lastSnapCommitAt < 200) return;
+  if(snapTouchStart && snapTouchLast){
+    const dx = Math.abs(snapTouchLast[0]-snapTouchStart[0]);
+    const dy = Math.abs(snapTouchLast[1]-snapTouchStart[1]);
+    if(dy > dx * 1.2) return; /* 竖滚不翻题 */
+  }
+  const off = snapView.scrollLeft - snapCenter; /* 松手净位移，反悔拉回不翻 */
+  let vel = 0;
+  if(snapSamples.length >= 2){
+    const a = snapSamples[0], b = snapSamples[snapSamples.length-1];
+    if(b[0] > a[0]) vel = (b[1]-a[1]) / (b[0]-a[0]);
+  }
+  snapSamples = [];
+  const flick = Math.abs(off) > 30 && Math.abs(vel) > 0.45 && Math.sign(vel) === Math.sign(off);
+  if(Math.abs(off) < snapStep() * 0.18 && !flick) return; /* 未翻成由 snapSettle 归位 */
+  const dir = off > 0 ? 1 : -1;
+  if(!swipeCanGo(dir)) return;
+  clearTimeout(autoTimer); clearTimeout(snapScrollTimer);
+  commitSnap(dir, studyMode === "memorize" ? ()=>memStep(dir) : dir > 0 ? nextStep : prevStep);
+}
+snapView.addEventListener("pointerup", snapPointerUp, {passive:true});
+snapView.addEventListener("touchstart", e=>{
+  const t=e.touches[0]; if(t){ snapTouchStart=[t.clientX,t.clientY]; snapTouchLast=snapTouchStart; }
+}, {passive:true});
+snapView.addEventListener("touchmove", e=>{
+  const t=e.touches[0]; if(t) snapTouchLast=[t.clientX,t.clientY];
+}, {passive:true});
+snapView.addEventListener("touchend", snapPointerUp, {passive:true});
+snapView.addEventListener("touchcancel", ()=>{
+  snapSamples = [];
+  if(!snapGuard && !snapPending) snapView.scrollTo({left:snapCenter, behavior:"smooth"});
+}, {passive:true});
 window.addEventListener("resize", ()=>{ if(!snapPending) layoutSnap(); });
 if(window.ResizeObserver)
-  new ResizeObserver(()=>{ if(!snapBusy()) layoutSnap(); }).observe(qEl);
+  new ResizeObserver(()=>{ if(!snapBusy() && Date.now()-lastSnapScrollAt>250) layoutSnap(); }).observe(qEl);
 
 
 function allItemIds(){
@@ -2439,7 +2620,10 @@ function progressCode(){
   return "EQ1."+btoa(bin);
 }
 function restoreCode(code){
-  if(!code || !code.startsWith("EQ1.")) return false;
+  const m = String(code||"").replace(/\s+/g,"").match(/EQ1\.[A-Za-z0-9+/=]+/);
+  code = m ? m[0] : "";
+  const expectBytes = Math.ceil(allItemIds().length/4);
+  if(!new RegExp("^EQ1\\.[A-Za-z0-9+/]{"+(expectBytes*4/3)+"}$").test(code)) return false;
   try{
     const bin=atob(code.slice(4)), ids=allItemIds();
     weakSet=new Set(); reviewState={};
@@ -2460,15 +2644,22 @@ $("backupBtn").addEventListener("click", async ()=>{
       ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
       ta.remove(); toast(ok?"进度码已复制":"复制失败，长按上面的码手动复制");
     }
-  }else if(restoreCode(input.trim())){ toast("进度已恢复"); location.reload(); }
-  else toast("进度码不对，没恢复");
+  }else{
+    const curN = allItemIds().filter(id=>inReview(id)).length;
+    if(curN && !confirm(`当前已记录 ${curN} 条不熟/复习，导入进度码会覆盖，确定导入？`)) return;
+    if(restoreCode(input)){ toast("进度已恢复"); location.reload(); }
+    else toast("进度码不对，没恢复");
+  }
 });
 if(/MicroMessenger/.test(navigator.userAgent)) setTimeout(()=>toast("微信里进度可能丢，建议用浏览器打开，或定期存进度码"), 800);
+try{ localStorage.setItem("__eq_probe","1"); localStorage.removeItem("__eq_probe"); }
+catch(e){ setTimeout(()=>toast("当前打开方式无法保存进度，请定期复制进度码备份"), 900); }
 
 
 /* ================= 三模块切换 ================= */
 function setModule(m){
   if(m===moduleMode) return; /* 同模块重复点不重渲染 */
+  clearTimeout(autoTimer);
   settleTrackAnim(); resetTrack();
   if(m==="doc") clearSlots();
   if(m==="doc"){
@@ -2481,6 +2672,11 @@ function setModule(m){
     $("docView").hidden = false;
     renderDoc();
     if(docEntries) docEntries.forEach(ch=>{ const d=document.querySelector(`#doc-ch-${ch.key}`); if(d && d.open) renderDocChapter(ch); });
+    document.querySelectorAll(".doc-weak").forEach(b=>{
+      const w = weakSet.has(b.dataset.docweak);
+      b.setAttribute("aria-pressed", String(w));
+      b.textContent = w ? "已标不熟 · 点取消" : "标不熟";
+    });
     $("status").textContent = "文档 · 连续背答案";
   }else{
     const wasDoc = moduleMode==="doc";
@@ -2553,7 +2749,7 @@ function buildDocEntries(){
     const full = x.qs.map((q,i)=>{
       const distractors = Object.entries(q.options).filter(([l])=>l!==q.answer)
         .map(([,text])=>`<li>${esc(text)}</li>`).join("");
-      return `<p class="doc-text">${i+1}. ${docAns(q.options[q.answer])}</p>
+      return `<p class="doc-text">${i+1}. ${docAns(q.options[q.answer])}</p>${listenTipHTML(listenTip(x.unit,x.sec,i))}
         <details class="doc-fold"><summary>干扰项（考试顺序打乱，别记字母）</summary>
         <ul class="doc-opts">${distractors}</ul></details>`;
     }).join("");
@@ -2604,7 +2800,8 @@ function renderDoc(){
 let docFilterKey = null;
 function applyDocFilter(){
   if(!docEntries) return;
-  const kw = $("docSearch").value.trim().toLowerCase();
+  const norm = t=>String(t||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[–—]/g,"-").replace(/　/g," ");
+  const kw = norm($("docSearch").value.trim());
   const hideMode = $("docView").classList.contains("doc-hide");
   const onlyWeak = $("docFilter").value==="weak";
   const fkey = kw+"|"+onlyWeak+"|"+hideMode+"|"+weakSet.size+"|"+Object.keys(reviewState).length;
@@ -2616,7 +2813,7 @@ function applyDocFilter(){
     let chShown = 0;
     ch.entries.forEach(e=>{
       total++;
-      if(!e._hay){ e._hay=(e.search||"").toLowerCase(); e._haySafe=(e.searchSafe||e.title||"").toLowerCase(); }
+      if(!e._hay){ e._hay=norm(e.search||""); e._haySafe=norm(e.searchSafe||e.title||""); }
       const hay = hideMode ? e._haySafe : e._hay;
       const hit = (!kw || hay.includes(kw)) && (!onlyWeak || inReview(e.id));
       if(!e._el || !e._el.isConnected) e._el = document.querySelector(`[data-doc-id="${e.id}"]`);
@@ -2710,9 +2907,19 @@ document.querySelectorAll("[data-module]").forEach(b=>b.setAttribute("aria-press
 document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.study===studyMode)));
 document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
 unitOptions();
-if(savedState.order) $("orderSel").value = savedState.order;
+if(["shuffle","original"].includes(savedState.order)) $("orderSel").value = savedState.order;
 syncPickLabels();
 if(savedState.fast !== undefined) $("fastChk").checked = !!savedState.fast;
+window.__clozeDrafts = {};
+try{ const raw=(savedState.quiz && savedState.quiz.clozeDrafts)||{};
+  Object.entries(raw).forEach(([n,d])=>{ const set=DATA.cloze.find(c=>String(c.n)===String(n));
+    if(!set || !d || typeof d!=="object") return;
+    const bank=Object.values(set.options), fills={}, used=new Set();
+    Object.entries(d.fills||{}).forEach(([b,w])=>{ const bi=Number(b);
+      if(bi>=1 && bi<=10 && bank.includes(w) && !used.has(w)){ fills[bi]=w; used.add(w); } });
+    if(Object.keys(fills).length) window.__clozeDrafts[set.n]={fills, cur:(d.cur>=1&&d.cur<=10)?d.cur:1};
+  });
+}catch(e){}
 const savedQuiz = hadSaved && savedState.quiz;
 const quizRestorable = studyMode==="quiz" && savedQuiz && !params.get("study") &&
   ["reading","cloze","translation","listening"].includes(savedQuiz.type);
@@ -2720,7 +2927,11 @@ if(quizRestorable){
   document.body.classList.add("quiz");
   const q = savedQuiz;
   let unit;
-  if(q.type==="translation") unit = q.unitN ? DATA.translation.filter(x=>x.n===q.unitN) : [DATA.translation[0]];
+  if(q.type==="translation"){
+    const ids = Array.isArray(q.unitIds) && q.unitIds.length ? q.unitIds : (q.unitN?[q.unitN]:[DATA.translation[0].n]);
+    unit = ids.map(n=>DATA.translation.find(x=>x.n===n)).filter(Boolean);
+    if(!unit.length) unit = [DATA.translation[0]];
+  }
   else if(q.type==="listening"){
     unit = LISTENING.find(x=>`l${x.unit}${x.sec}`===q.unitId)
         || LISTENING.find(x=>`l${x.unit}${x.sec}`===(savedState.pos||{}).listening)
@@ -2735,6 +2946,14 @@ if(quizRestorable){
   document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
   unitOptions();
   startRound({type:q.type, unit, restoreIdx:Math.max(0, q.idx||0), clozeFills:q.clozeFills, clozeCur:q.clozeCur});
+  if(Array.isArray(q.itemStates)) q.itemStates.forEach((st,i)=>{ const it=round.items[i]; if(!it||!st) return;
+    if(st.c!=null){ it._chosenIdx=st.c; it._ok=st.o; }
+    if(st.m!=null) it._mastered=st.m;
+    if(st.t) it._text=st.t; });
+  if(typeof q.right==="number") round.right=q.right;
+  if(typeof q.answeredCount==="number") round.answeredCount=q.answeredCount;
+  if(Array.isArray(q.wrongKeys)) round.wrong=round.items.filter(it=>q.wrongKeys.includes(it.key) && (it._ok===false||it._mastered===false));
+  renderQuestion();
   toast("已回到上次刷题进度");
 }else{
   if(studyMode==="quiz" && savedQuiz && !quizRestorable && !params.get("study")) savedState.quiz = null;
@@ -2742,6 +2961,7 @@ if(quizRestorable){
   if(hadSaved && savedState.pos && savedState.pos[mode]) toast("已回到上次背到的位置");
 }
 if(moduleMode==="doc"){
+  moduleMode = prevModule; /* 让 setModule 真正执行进入文档逻辑 */
   setModule("doc");
   if(params.get("brief")==="1") setDocBrief(true);
   if(params.get("hide")==="1") $("docHideBtn").click();
