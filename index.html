@@ -25,7 +25,9 @@
   --font-en:Georgia,"Times New Roman","Songti SC",serif;
 }
 *{box-sizing:border-box}
-html,body{overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{touch-action:manipulation}
+body{overflow-x:clip}
 body{margin:0;color:var(--ink);font-family:var(--font-ui);line-height:1.6;min-height:100vh;
   background:
     radial-gradient(900px 620px at 12% -12%,rgba(142,142,147,.38),transparent 62%),
@@ -451,6 +453,23 @@ header p{font-size:clamp(13px,1.6vw,15px)}
   .progress{margin-bottom:8px}
   .nav-row{bottom:calc(8px + env(safe-area-inset-bottom))}
   .nav-row .btn{padding:9px 4px}
+  .tabs-row{display:flex;gap:8px;align-items:stretch}
+  .tabs-row .tabs{flex:1;margin:4px 0}
+  header{margin-bottom:0}
+  #raceBox .card{padding:10px 14px}
+  #raceBox .stem{font-size:15px;margin:4px 0}
+  .race-pick{margin:5px 0}
+  .race-pick .btn{padding:7px 12px}
+  body.module-race header{display:none}
+  body.module-race #raceBox .stem{display:none}
+  body.module-race #raceBox .meta{margin:2px 0}
+  body.module-race #raceBox .hint{margin:0;font-size:12px}
+  body.module-race .wrap{padding-top:4px}
+  body.module-race .tabs{margin:4px 0}
+  body.module-race .tabs button{min-height:32px;padding-block:4px}
+  body.module-race .race-pick{gap:5px;margin:3px 0}
+  body.module-race .race-pick .btn{padding:5px 10px;min-height:34px}
+  body.module-race #raceBox .card{padding:8px 12px}
 }
 
 /* ===== 手机一屏一题：紧凑布局 ===== */
@@ -468,7 +487,8 @@ header .status{margin-left:0;flex:none}
   .tabs-row #typeTabs{flex:1.35 1 0}
   .tabs button{font-size:13.5px;min-height:40px;padding:7px 2px}
   .tabs.study button{font-size:14.5px;padding:7px 2px}
-  .bar{flex-wrap:nowrap;padding:7px;gap:6px;margin-bottom:8px;border-radius:20px}
+  .bar{flex-wrap:wrap;padding:7px;gap:6px;margin-bottom:8px;border-radius:20px}
+  .bar .pick-btn{flex:1 1 120px;min-width:0}
   .bar label.hint{display:none}
   .bar select{flex:1 1 auto;min-width:0;font-size:13.5px;padding:7px 10px;min-height:38px}
   .bar .btn{flex:none;font-size:13.5px;padding:7px 11px;min-height:38px}
@@ -593,6 +613,15 @@ body.module-race .tabs-row,body.module-race .bar,body.module-race .progress,body
 .race-pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .race-pick .btn[aria-pressed="true"]{background:#1C1C1C;color:#fff;font-weight:800}
 .race-count{font-size:72px;font-weight:900;text-align:center;padding:60px 0}
+@media (max-width:480px){
+  /* 竞速准备页压缩间距：360 宽开始按钮首屏可见 */
+  #raceBox .card{padding:14px}
+  #raceBox .meta{margin-bottom:4px}
+  #raceBox .stem{margin-bottom:8px}
+  #raceBox .race-pick{gap:6px;margin:6px 0}
+  #raceBox .hint{margin:4px 0}
+  #raceBox .row{margin-top:8px}
+}
 body.module-doc .tabs-row,body.module-doc .bar,body.module-doc .progress,
 body.module-doc main,body.module-doc footer{display:none}
 #docView{margin-top:10px}
@@ -1009,7 +1038,7 @@ button.word-btn.is-cur-word{opacity:1;border-color:#e6a800;background:rgba(255,2
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
 <footer>
-  背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。进度会自动保存，关掉再打开回到原地；标「不熟」和自测答错的自动进智能复习队列，连续答对两次移出。<br>
+  背答案：正确答案直接标出，顶部是本篇原答案字母串；点「遮住」先自己回想再显示。进度会自动保存，关掉再打开回到原地；标「不熟」和自测答错的自动进智能复习队列，连对2次且隔15分钟、或连对3次移出。<br>
   版本 2026-12-26（含听力分辨提醒、选词整套填、自测可翻上一题/下一题）。题目与答案按题库原文（选词第 4 套原题号 26–35）。单文件、不用联网，手机电脑双击就能打开；线上链接下架后请用离线文件。手机左右滑翻题；键盘：←/→ 翻题，空格遮住/显示，F 标记不熟；自测时按 A–D 或 1–4 选。
 </footer>
 </div>
@@ -1065,7 +1094,9 @@ let weakSet = new Set();
 try{ const w=JSON.parse(localStorage.getItem(WEAK_KEY) || "[]"); weakSet = new Set(Array.isArray(w)?w.filter(x=>typeof x==="string"):[]); }catch(e){}
 function saveWeak(){ try{ localStorage.setItem(WEAK_KEY, JSON.stringify([...weakSet])); }catch(e){} }
 function toggleWeak(id){
-  if(weakSet.has(id)){ weakSet.delete(id); delete reviewState[id]; saveReview(); }
+  if(weakSet.has(id) || reviewState[id]){ weakSet.delete(id); delete reviewState[id];
+    if(/^l\d[A-C]$/.test(id)){ const pre=id+"-"; [...weakSet].forEach(k=>{if(k.startsWith(pre))weakSet.delete(k)}); Object.keys(reviewState).forEach(k=>{if(k.startsWith(pre))delete reviewState[k]}); }
+    saveReview(); }
   else { weakSet.add(id); reviewAdd(id); }
   saveWeak();
 }
@@ -1098,27 +1129,31 @@ function saveState(){
         : (studyMode==="quiz" && round && !round.finished && !round.race && round.unit)
         ? {type:round.type, unitN:round.unit.n || null,
            unitIds: round.type==="translation" ? round.unit.map(x=>x.n) : undefined,
-           itemStates: round.items.map(it=>({c:it._chosenIdx,o:it._ok,m:it._mastered,t:it._text})),
+           itemStates: round.items.map(it=>({c:it._chosenIdx,x:(it._chosenIdx!=null&&it.options)?it.options[it._chosenIdx]:undefined,o:it._ok,m:it._mastered,t:typeof it._text==="string"?it._text:undefined,r:it.retry?1:undefined,rc:it.retryCount||undefined})),
            right:round.right, answeredCount:round.answeredCount,
            wrongKeys:round.wrong.map(it=>it.key),
            unitId: round.type==="listening" ? `l${round.unit.unit}${round.unit.sec}` : null,
            idx:round.idx,
-           clozeFills:round.type==="cloze"&&!round.clozeSubmitted?round.clozeFills:undefined,
+           clozeFills:round.type==="cloze"?round.clozeFills:undefined, clozeSubmitted:round.type==="cloze"&&round.clozeSubmitted?1:undefined, clozeRight:round.type==="cloze"?round.clozeRight:undefined,
            clozeDrafts:window.__clozeDrafts||undefined,
            clozeCur:round.type==="cloze"?round.clozeCur:undefined}
         : (studyMode==="quiz" && round && round.race) ? null : savedState.quiz,
       at:Date.now()};
     localStorage.setItem(STATE_KEY, JSON.stringify(savedState));
-  }catch(e){}
+  }catch(e){ if(!window.__saveFailToasted){ window.__saveFailToasted=true; try{toast("保存失败，进度可能没存上，请复制进度码备份");}catch(_){} } }
 }
 function reviewAdd(id){
   if(!id) return;
+  if(!weakSet.has(id)){ weakSet.add(id); saveWeak(); }
   const r = reviewState[id] || {streak:0, wrong:0};
   r.streak = 0; r.wrong = (r.wrong||0)+1; r.at = Date.now(); delete r.firstOkAt;
   reviewState[id] = r; saveReview();
 }
 function reviewCorrect(id){
-  if(!id || !reviewState[id]) return;
+  if(!id) return;
+  const secM = id.match(/^(l\d[A-C])-\d+$/);
+  if(secM && reviewState[secM[1]] && secM[1]!==id) reviewCorrect(secM[1]);
+  if(!reviewState[id]) return;
   const r = reviewState[id];
   r.streak = (r.streak||0)+1; r.at = Date.now();
   if(!r.firstOkAt) r.firstOkAt = Date.now();
@@ -1131,8 +1166,10 @@ function reviewFuzzy(id){
 }
 function setTriState(id, state){
   if(state==="unknown"){ weakSet.add(id); reviewAdd(id); }
-  else if(state==="fuzzy"){ weakSet.add(id); reviewFuzzy(id); if(reviewState[id]) reviewState[id].streak=0; saveReview(); }
-  else { weakSet.delete(id); delete reviewState[id]; saveReview(); }
+  else if(state==="fuzzy"){ weakSet.add(id); reviewFuzzy(id); if(reviewState[id]){ reviewState[id].streak=0; reviewState[id].fuzzy=true; } saveReview(); }
+  else { weakSet.delete(id); delete reviewState[id];
+    if(/^l\d[A-C]$/.test(id)){ const pre=id+"-"; [...weakSet].forEach(k=>{if(k.startsWith(pre))weakSet.delete(k)}); Object.keys(reviewState).forEach(k=>{if(k.startsWith(pre))delete reviewState[k]}); }
+    saveReview(); }
   saveWeak();
 }
 function inReview(id){
@@ -1353,10 +1390,10 @@ function renderMemorize(){
   document.querySelectorAll("[data-tri]").forEach(b=>b.addEventListener("click", ()=>{
     setTriState(it.id, b.dataset.tri); buzz();
     toast(b.dataset.tri==="remembered"?"已记为记住":b.dataset.tri==="fuzzy"?"已记为模糊，进复习队列":"已记为不会，进复习队列");
-    if(b.dataset.tri==="remembered") memMove(1); else renderMemorize();
+    if(b.dataset.tri==="remembered"){ if(mem.onlyWeak){ const v=memVisibleItems(); if(mem.idx>=v.length) mem.idx=Math.max(0,v.length-1); renderMemorize(); } else memMove(1); } else renderMemorize();
   }));
   const ow = $("onlyWeakBtn");
-  if(ow) ow.addEventListener("click", ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); });
+  if(ow) ow.onclick = ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); };
   schedulePreviews();
 }
 function memStep(d){
@@ -1368,7 +1405,7 @@ function memStep(d){
 }
 function memMove(d){
   const vis = memVisibleItems();
-  if(!vis.length) return;
+  if(!vis.length){ renderMemorize(); return; } /* 队列刷空显示空状态，不假死 */
   if(vis.length<2){ memStep(d); return; }
   trackGo(d, ()=>memStep(d));
 }
@@ -1487,6 +1524,10 @@ function startRound(opts){
     unit = v==="all" ? shuffle(DATA.translation) : [pickUnit("translation", v)];
   }else{
     unit = pickUnit(type, mode===type ? $("unitSel").value : "random");
+    if(type==="cloze" && !opts.unit && (mode!=="cloze" || $("unitSel").value==="random")){
+      const draftNs = Object.keys(window.__clozeDrafts||{});
+      if(draftNs.length){ const dn = DATA.cloze.find(u=>String(u.n)===draftNs[0]); if(dn) unit = dn; }
+    }
   }
   const items = buildItems(type, unit, opts.onlyLabels, opts.prevOrders);
   round = {type, unit, items, idx:Math.min(opts.restoreIdx||0, Math.max(items.length-1,0)), right:0, wrong:[], answered:false,
@@ -1622,7 +1663,7 @@ function renderQuestion(){
     if(it._text) ta.value = it._text;
     bindQuizNav();
     ta.addEventListener("input", ()=>{
-      it._text = ta.value;
+      it._text = ta.value; saveState();
       const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
       $("wordCount").textContent = n ? `（已写 ${n} 词）` : "";
     });
@@ -1790,19 +1831,20 @@ function pick(i){
   it._chosenIdx = i; it._ok = ok;
   const qid = quizItemId(it);
   const answerMs = Date.now() - (round.qStart||Date.now());
-  round.answeredCount = (round.answeredCount||0)+1;
+  if(!it.retry) round.answeredCount = (round.answeredCount||0)+1;
+  const wasInReview = !!reviewState[qid];
   if(ok){
     if(!it.retry) round.right++;
     round.streak = (round.streak||0)+1;
     round.bestStreak = Math.max(round.bestStreak||0, round.streak);
-    buzz(); reviewCorrect(qid); if(!round.race && answerMs<30000 && answerMs>(round.type==="reading"?15000:round.type==="listening"?12000:8000)) reviewFuzzy(qid);
+    buzz(); reviewCorrect(qid); if(!wasInReview && !round.race && answerMs<30000 && answerMs>(round.type==="reading"?15000:round.type==="listening"?12000:8000)) reviewFuzzy(qid);
   }else{
     round.streak = 0;
     if(!it.retry) round.wrong.push(it);
     reviewAdd(qid);
     if(!round.race && round.type==="reading" && (it.retryCount||0) < 2){
       const at = Math.min(round.items.length, round.idx+6);
-      round.items.splice(at, 0, Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+      round.items.splice(at, 0, Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1, _chosenIdx:null, _ok:null, options:shuffledOptions(it.options.slice())}));
     }
   }
   document.body.classList.toggle("hot", round.streak>=3);
@@ -1811,7 +1853,7 @@ function pick(i){
   const correctIdx = it.options.indexOf(it.correct);
   document.querySelectorAll("#question .opt").forEach((btn,j)=>{
     btn.disabled = true;
-    if(j===correctIdx) btn.classList.add("right");
+    if(it.options[j]===it.correct) btn.classList.add("right");
     else if(j===i) btn.classList.add("wrong");
   });
   refreshClozeContext();
@@ -1835,6 +1877,7 @@ function pick(i){
   }else{
     const nb=$("nextBtn"); if(nb) nb.focus({preventScroll:true});
   }
+  saveState();
   tick();
 }
 function markTranslation(mastered){
@@ -1843,15 +1886,16 @@ function markTranslation(mastered){
   const it = round.items[round.idx];
   it._mastered = mastered;
   const qid = quizItemId(it);
-  round.answeredCount = (round.answeredCount||0)+1;
+  if(!it.retry) round.answeredCount = (round.answeredCount||0)+1;
   if(mastered){ if(!it.retry) round.right++; round.streak=(round.streak||0)+1;
     round.bestStreak=Math.max(round.bestStreak||0,round.streak); reviewCorrect(qid); }
   else{ round.streak = 0;
     if(!it.retry) round.wrong.push(it);
     reviewAdd(qid);
     if((it.retryCount||0) < 2)
-      round.items.push(Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1}));
+      round.items.push(Object.assign({}, it, {retry:true, retryCount:(it.retryCount||0)+1, _mastered:null, _text:""}));
   }
+  saveState();
   next();
 }
 function nextStep(){
@@ -1859,6 +1903,7 @@ function nextStep(){
   round.idx++;
   if(round.idx >= round.items.length) renderEnd();
   else renderQuestion();
+  saveState();
   tick();
 }
 function next(){
@@ -1899,7 +1944,7 @@ function renderEnd(){
   if(round.race){
     const acc = round.answeredCount ? round.right/round.answeredCount : 0;
     let best = 0;
-    try{ best = Number(localStorage.getItem("englishFinalQuizRaceBestV2")||0); }catch(e){}
+    try{ best = Number(localStorage.getItem("englishFinalQuizRaceBestV2")||0)||0; }catch(e){}
     const isRecord = round.right > best;
     if(isRecord){ best = round.right;
       try{ localStorage.setItem("englishFinalQuizRaceBestV2", String(best)); }catch(e){} }
@@ -1928,7 +1973,7 @@ function renderEnd(){
     <div class="meta">${round.race?"竞速结果":"本轮结果"}</div>
     ${round.race ? raceHTML : `<div class="score-big">${round.right} / ${total} ${round.type==="translation"?"已掌握":"答对"}</div>
     <div class="hint">用时 ${fmtTime(sec)} · 平均 ${secPerQ.toFixed(1)} 秒/题 · 最高连对 x${round.bestStreak||0}
-    · 速度评级 ${speedRank(secPerQ, accAll)}${round.wrong.length?" · 错题已自动进入智能复习队列，连续答对两次移出":""}</div>`}
+    · 速度评级 ${speedRank(secPerQ, accAll)}${round.wrong.length?" · 错题已自动进入智能复习队列，连对2次且隔15分钟、或连对3次移出":""}</div>`}
     ${wrongHTML}
     <div class="row">
       ${round.items.some(it=>!it.retry && ((it.kind==="choice"&&it._chosenIdx==null)||(it.kind==="translation"&&it._mastered==null))) && !round.race?'<button type="button" class="btn primary" id="backUnBtn">返回补做未答</button>':""}
@@ -2114,6 +2159,7 @@ function startCurrent(resume){
 document.querySelectorAll("[data-study]").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     if(studyMode === btn.dataset.study) return;
+    settleTrackAnim();
     studyMode = btn.dataset.study;
     document.querySelectorAll("[data-study]").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
     if(studyMode==="memorize" && mode==="mixed"){
@@ -2128,6 +2174,7 @@ document.querySelectorAll("[data-study]").forEach(btn=>{
 document.querySelectorAll("#typeTabs button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     if(mode === btn.dataset.mode) return;
+    settleTrackAnim(); /* 先按旧题型结算待提交切题，再换 mode，防串渲染崩 */
     mode = btn.dataset.mode;
     document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
     unitOptions();
@@ -2164,7 +2211,7 @@ $("shareBtn").addEventListener("click", async ()=>{
 });
 
 document.addEventListener("keydown", e=>{
-  if(moduleMode==="doc") return;
+  if(moduleMode==="doc" || moduleMode==="race") return;
   if(/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
   if(studyMode==="memorize"){
     if(!mem || mem.sheet) return;
@@ -2356,7 +2403,7 @@ function rebindQuizCurrent(){
   }
   const ta=$("transInput"), it=round && round.items[round.idx];
   if(ta && it){
-    ta.addEventListener("input", ()=>{ it._text=ta.value;
+    ta.addEventListener("input", ()=>{ it._text=ta.value; saveState();
       const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;
       const wc=$("wordCount"); if(wc) wc.textContent=n?`（已写 ${n} 词）`:""; });
     const rv=$("revealBtn");
@@ -2381,6 +2428,8 @@ function buildPreviews(force){
       if(vis.length < 2 || !memCurrent()){ clearSlots(); return; }
       const saveIdx = mem.idx;
       const currHTML = qEl.innerHTML;
+      const saveStatus = $("status").textContent, saveProg = $("progBar").style.width;
+      const saveCtxHTML = $("context").innerHTML, saveCtxKey = $("context").dataset.ctxKey;
       let builtAny = false;
       const ctxDet = $("context").querySelector("details");
       const ctxOpen = ctxDet ? ctxDet.open : null;
@@ -2397,16 +2446,20 @@ function buildPreviews(force){
       });
       mem.idx = saveIdx;
       if(builtAny){
+        $("status").textContent = saveStatus; $("progBar").style.width = saveProg;
+        $("context").innerHTML = saveCtxHTML;
+        if(saveCtxKey) $("context").dataset.ctxKey = saveCtxKey; else delete $("context").dataset.ctxKey;
+        saveState();
         qEl.innerHTML = currHTML; /* 当前卡原样恢复，不重画防闪烁 */
         const it = memCurrent();
         qEl.querySelectorAll("[data-tri]").forEach(b=>b.addEventListener("click", ()=>{
           if(!it) return;
           setTriState(it.id, b.dataset.tri); buzz();
           toast(b.dataset.tri==="remembered"?"已记为记住":b.dataset.tri==="fuzzy"?"已记为模糊，进复习队列":"已记为不会，进复习队列");
-          if(b.dataset.tri==="remembered") memMove(1); else renderMemorize();
+          if(b.dataset.tri==="remembered"){ if(mem.onlyWeak){ const v=memVisibleItems(); if(mem.idx>=v.length) mem.idx=Math.max(0,v.length-1); renderMemorize(); } else memMove(1); } else renderMemorize();
         }));
         const ow = $("onlyWeakBtn");
-        if(ow) ow.addEventListener("click", ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); });
+        if(ow) ow.onclick = ()=>{ mem.onlyWeak=!mem.onlyWeak; mem.idx=0; renderMemorize(); };
       }
       if(ctxOpen !== null){
         const det = $("context").querySelector("details");
@@ -2419,6 +2472,8 @@ function buildPreviews(force){
       if(round.answered && !force) return; /* 已答题沿用答题前预渲染，不打扰反馈 */
       const saveIdx = round.idx, saveQStart = round.qStart, saveAnswered = round.answered;
       const currHTML = qEl.innerHTML;
+      const saveStatus2 = $("status").textContent, saveProg2 = $("progBar").style.width;
+      const saveCtxHTML2 = $("context").innerHTML, saveCtxKey2 = $("context").dataset.ctxKey;
       const ta = $("transInput"), taVal = ta ? ta.value : null;
       let builtAny = false;
       [-1, 1].forEach(dir=>{
@@ -2446,6 +2501,10 @@ function buildPreviews(force){
       /* 当前卡原样恢复并重绑，不整卡重画防闪烁 */
       qEl.innerHTML = currHTML;
       round.qStart = saveQStart;
+      $("status").textContent = saveStatus2; $("progBar").style.width = saveProg2;
+      $("context").innerHTML = saveCtxHTML2;
+      if(saveCtxKey2) $("context").dataset.ctxKey = saveCtxKey2; else delete $("context").dataset.ctxKey;
+      saveState();
       rebindQuizCurrent();
       if(taVal){
         const nta = $("transInput");
@@ -2643,15 +2702,21 @@ function progressCode(){
   const ids=allItemIds(), bytes=new Uint8Array(Math.ceil(ids.length/4));
   ids.forEach((id,i)=>{ const v=inReview(id)?(weakSet.has(id)?1:2):0; bytes[i>>2]|=v<<((i&3)*2); });
   let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
-  return "EQ1."+btoa(bin);
+  let chk=0; bytes.forEach((b,i)=>{ chk=(chk + b*(i+7)) % 1296; });
+  return "EQ1."+btoa(bin)+"."+chk.toString(36).padStart(2,"0");
 }
 function restoreCode(code){
-  const m = String(code||"").replace(/\s+/g,"").match(/EQ1\.[A-Za-z0-9+/=]+/);
+  const m = String(code||"").replace(/\s+/g,"").match(/EQ1\.[A-Za-z0-9+/=]+(?:\.[0-9a-z]{2})?/);
   code = m ? m[0] : "";
   const expectBytes = Math.ceil(allItemIds().length/4);
-  if(!new RegExp("^EQ1\\.[A-Za-z0-9+/]{"+(expectBytes*4/3)+"}$").test(code)) return false;
+  const mm = code.match(new RegExp("^EQ1\\.([A-Za-z0-9+/]{"+(expectBytes*4/3)+"})(?:\\.([0-9a-z]{2}))?$"));
+  if(!mm) return false;
   try{
-    const bin=atob(code.slice(4)), ids=allItemIds();
+    const bin=atob(mm[1]), ids=allItemIds();
+    if(bin.length!==expectBytes) return false;
+    if(mm[2]){ let chk=0; for(let i=0;i<bin.length;i++) chk=(chk + bin.charCodeAt(i)*(i+7)) % 1296;
+      if(chk.toString(36).padStart(2,"0")!==mm[2]) return false; }
+    for(let i=0;i<ids.length;i++){ if(((bin.charCodeAt(i>>2)>>((i&3)*2))&3)===3) return false; }
     weakSet=new Set(); reviewState={};
     ids.forEach((id,i)=>{ const v=(bin.charCodeAt(i>>2)>>((i&3)*2))&3;
       if(v===1){ weakSet.add(id); reviewState[id]={streak:0,wrong:1,at:Date.now()}; }
@@ -2676,6 +2741,15 @@ $("backupBtn").addEventListener("click", async ()=>{
     if(restoreCode(input)){ toast("进度已恢复"); location.reload(); }
     else toast("进度码不对，没恢复");
   }
+});
+window.addEventListener("storage", e=>{
+  try{
+    if(e.key===WEAK_KEY){ const w=JSON.parse(e.newValue||"[]"); if(Array.isArray(w)) weakSet=new Set(w.filter(x=>typeof x==="string")); }
+    else if(e.key===REVIEW_KEY){ const v=JSON.parse(e.newValue||"{}"); if(v&&typeof v==="object"&&!Array.isArray(v)) reviewState=v; }
+    else if(e.key===STATE_KEY){ const v=JSON.parse(e.newValue||"{}");
+      if(v&&typeof v==="object"){ savedState.pos=Object.assign({},savedState.pos||{},v.pos||{});
+        savedState.hiddenByMode=Object.assign({},savedState.hiddenByMode||{},v.hiddenByMode||{}); } }
+  }catch(_){}
 });
 if(/MicroMessenger/.test(navigator.userAgent)) setTimeout(()=>toast("微信里进度可能丢，建议用浏览器打开，或定期存进度码"), 800);
 try{ localStorage.setItem("__eq_probe","1"); localStorage.removeItem("__eq_probe"); }
@@ -2715,7 +2789,7 @@ function setModule(m){
     document.querySelectorAll("body > .nav-row").forEach(n=>n.style.display="none");
     renderRaceHome();
   }else{
-    const wasDoc = moduleMode==="doc";
+    const wasDoc = moduleMode==="doc" || moduleMode==="race";
     document.body.classList.remove("module-race"); $("raceView").hidden = true; stopRaceTimer();
     moduleMode = m;
     document.body.classList.remove("module-doc");
@@ -2744,21 +2818,42 @@ document.querySelectorAll("[data-module]").forEach(btn=>{
 });
 
 /* ================= 竞速模块 ================= */
-let raceCfg = {src:"reading", dur:60};
+let raceCfg = {src:"reading", dur:60, mode:"all"};
+const RACE_DURS=[15,30,45,60,90,120,180,300];
+function raceModeLabel(){return raceCfg.mode==="passage"?"按篇章打乱":"全部打乱";}
 let race = null, raceInt = null;
 function stopRaceTimer(){ if(raceInt){ clearInterval(raceInt); raceInt=null; } }
-function raceBestKey(){ return "englishFinalQuizRaceBest_" + raceCfg.src + "_" + raceCfg.dur; }
-function racePool(){
-  const pool = [];
-  if(raceCfg.src!=="listening") DATA.reading.forEach(r=>r.questions.forEach(q=>pool.push({
-    label:`Passage ${r.n} · ${q.n}`, stem:q.stem, options:Object.values(q.options), correct:q.answerText})));
-  if(raceCfg.src!=="reading") LISTENING.forEach(x=>x.qs.forEach((q,i)=>pool.push({
-    label:`Unit ${x.unit} Section ${x.sec} · ${i+1}`, stem:"", options:Object.values(q.options), correct:q.options[q.answer]})));
-  return shuffle(pool);
+function raceBestKey(){ return "englishFinalQuizRaceBest_" + raceCfg.mode + "_" + raceCfg.src + "_" + raceCfg.dur; }
+function raceGroups(){
+  const groups=[];
+  if(raceCfg.src!=="listening") DATA.reading.forEach(r=>groups.push({key:"R"+r.n, items:r.questions.map(q=>({
+    label:`Passage ${r.n} · ${q.n}`, stem:q.stem, options:Object.values(q.options), correct:q.answerText, group:"R"+r.n, qn:q.n}))}));
+  if(raceCfg.src!=="reading") LISTENING.forEach(x=>groups.push({key:`L${x.unit}${x.sec}`, items:x.qs.map((q,i)=>({
+    label:`Unit ${x.unit} Section ${x.sec} · ${i+1}`, stem:"", options:Object.values(q.options), correct:q.options[q.answer], group:`L${x.unit}${x.sec}`, qn:i+1}))}));
+  return groups;
+}
+function racePool(prevLast){
+  const groups=raceGroups();
+  if(raceCfg.mode==="passage"){
+    const gs=shuffle(groups);
+    /* 续池防重：新一轮首篇不能紧接上一轮末篇同一篇 */
+    if(prevLast && gs.length>1 && gs[0].key===prevLast.group){
+      const j=gs.findIndex(g=>g.key!==prevLast.group);
+      [gs[0],gs[j]]=[gs[j],gs[0]];
+    }
+    return gs.flatMap(g=>g.items);
+  }
+  const pool=shuffle(groups.flatMap(g=>g.items));
+  /* 全部打乱续池同样避免首题与上一轮末题是同一题 */
+  if(prevLast && pool.length>1 && pool[0].label===prevLast.label){
+    const j=pool.findIndex(it=>it.label!==prevLast.label);
+    [pool[0],pool[j]]=[pool[j],pool[0]];
+  }
+  return pool;
 }
 function renderRaceHome(){
   stopRaceTimer(); race = null;
-  let best = 0; try{ best = Number(localStorage.getItem(raceBestKey())||0); }catch(e){}
+  let best = 0; try{ best = Number(localStorage.getItem(raceBestKey())||0)||0; }catch(e){}
   $("status").textContent = "竞速 · 限时抢分";
   $("raceBox").innerHTML = `<div class="card">
     <div class="meta">竞速规则</div>
@@ -2766,14 +2861,19 @@ function renderRaceHome(){
     <div class="meta">题源</div>
     <div class="race-pick">${[["reading","阅读 50"],["listening","听力 100"],["mixed","混合 150"]].map(([v,t])=>
       `<button type="button" class="btn" data-racesrc="${v}" aria-pressed="${raceCfg.src===v}">${t}</button>`).join("")}</div>
+    <div class="meta">出题方式</div>
+    <div class="race-pick">${[["all","全部打乱"],["passage","按篇章打乱"]].map(([v,t])=>
+      `<button type="button" class="btn" data-racemode="${v}" aria-pressed="${raceCfg.mode===v}">${t}</button>`).join("")}</div>
+    <p class="hint">${raceCfg.mode==="passage"?"篇章顺序随机，同一篇的题连续出现、篇内按题号。":"全部题目混在一起随机出现。"}</p>
     <div class="meta">时长</div>
-    <div class="race-pick">${[30,60,120].map(d=>
-      `<button type="button" class="btn" data-racedur="${d}" aria-pressed="${raceCfg.dur===d}">${d} 秒</button>`).join("")}</div>
-    <p class="hint">本机最佳（${raceCfg.dur}秒）：${best} 分</p>
+    <div class="race-pick">${RACE_DURS.map(d=>
+      `<button type="button" class="btn" data-racedur="${d}" aria-pressed="${raceCfg.dur===d}">${d>=60&&d%60===0?(d/60)+" 分钟":d+" 秒"}</button>`).join("")}</div>
+    <p class="hint">本机最佳（${raceModeLabel()} · ${raceCfg.dur}秒）：${best} 分</p>
     <div class="row"><button type="button" class="btn primary" id="raceStart">开始竞速</button></div>
   </div>`;
   document.querySelectorAll("[data-racesrc]").forEach(b=>b.addEventListener("click",()=>{raceCfg.src=b.dataset.racesrc;renderRaceHome();}));
   document.querySelectorAll("[data-racedur]").forEach(b=>b.addEventListener("click",()=>{raceCfg.dur=Number(b.dataset.racedur);renderRaceHome();}));
+  document.querySelectorAll("[data-racemode]").forEach(b=>b.addEventListener("click",()=>{raceCfg.mode=b.dataset.racemode;renderRaceHome();}));
   $("raceStart").addEventListener("click", raceCountdown);
 }
 function raceCountdown(){
@@ -2803,7 +2903,7 @@ function raceTick(){
 }
 function renderRaceQ(){
   if(!race) return;
-  if(race.idx>=race.items.length) race.items = race.items.concat(racePool());
+  if(race.idx>=race.items.length) race.items = race.items.concat(racePool(race.items[race.items.length-1]));
   const it = race.items[race.idx];
   it._opts = shuffledOptions(it.options);
   race.qStart = Date.now(); race.lock = false;
@@ -2816,17 +2916,17 @@ function renderRaceQ(){
     </div>
     <div class="race-timebar"><i id="raceBar" style="width:${raceLeft()/(raceCfg.dur*1000)*100}%"></i></div>
     <div class="card">
-      <div class="meta">${esc(it.label)} · 第 ${race.right+race.wrong+race.skip+1} 题</div>
+      <div class="meta">${esc(it.label)} · 第 ${race.right+race.wrong+race.skip+1} 题 · ${raceModeLabel()}</div>
       ${it.stem?`<p class="stem">${esc(it.stem)}</p>`:""}
       <div class="opts">${it._opts.map((o,i)=>`<button type="button" class="opt" data-raceopt="${i}">${esc(o)}</button>`).join("")}</div>
       <div class="row" style="margin-top:10px">
         <button type="button" class="btn" id="raceSkip">跳过 -1秒</button>
-        <button type="button" class="btn" id="racePause">暂停</button>
+        <button type="button" class="btn" id="racePause">${race.paused?"继续":"暂停"}</button>
         <button type="button" class="btn" id="raceQuit">结束</button>
       </div>
     </div>`;
   document.querySelectorAll("[data-raceopt]").forEach(b=>b.addEventListener("click",()=>raceAnswer(Number(b.dataset.raceopt), b)));
-  $("raceSkip").addEventListener("click",()=>{ if(race.lock) return; race.skip++; race.streak=0; race.deadline-=1000; race.idx++; renderRaceQ(); raceTick(); });
+  $("raceSkip").addEventListener("click",()=>{ if(race.lock || race.paused) return; race.skip++; race.streak=0; race.deadline-=1000; race.idx++; renderRaceQ(); raceTick(); });
   $("racePause").addEventListener("click", racePauseToggle);
   $("raceQuit").addEventListener("click", endRace);
 }
@@ -2861,13 +2961,13 @@ function endRace(){
   stopRaceTimer();
   const done = race.right+race.wrong, acc = done?race.right/done:0;
   const avg = race.times.length? race.times.reduce((a,b)=>a+b,0)/race.times.length/1000 : 0;
-  let best=0; try{ best=Number(localStorage.getItem(raceBestKey())||0); }catch(e){}
+  let best=0; try{ best=Number(localStorage.getItem(raceBestKey())||0)||0; }catch(e){}
   const rec = race.score>best;
   if(rec){ best=race.score; try{ localStorage.setItem(raceBestKey(), String(best)); }catch(e){} }
   const rank = acc>=0.9&&avg<=4?"S":acc>=0.8&&avg<=6?"A":acc>=0.6?"B":"C";
   $("status").textContent = "竞速结束";
   $("raceBox").innerHTML = `<div class="card">
-    <div class="meta">竞速结算 · ${raceCfg.dur} 秒</div>
+    <div class="meta">竞速结算 · ${raceModeLabel()} · ${raceCfg.dur} 秒</div>
     <div class="rank-big">${race.score} 分 · ${rank}</div>
     <p class="hint">答对 ${race.right} · 答错 ${race.wrong} · 跳过 ${race.skip} · 正确率 ${Math.round(acc*100)}%
     · 平均 ${avg.toFixed(1)} 秒/题 · 最高连对 x${race.bestStreak} · 本机最佳 ${best} 分${rec?" · 新纪录！":""}</p>
@@ -3013,7 +3113,7 @@ function applyDocFilter(){
     }
   });
   $("docCount").textContent = (kw || onlyWeak)
-    ? `找到 ${shown} 条（共 ${total} 条）`
+    ? (shown?`找到 ${shown} 条（共 ${total} 条）`:`没找到，换个词试试（共 ${total} 条）`)
     : `共 ${total} 条 · 点章节展开 · 挖空后点答案掀开`;
 }
 function setDocBrief(on){
@@ -3050,8 +3150,10 @@ $("docChapters").addEventListener("click", e=>{
   const weakBtn = e.target.closest("[data-docweak]");
   if(weakBtn){
     const id = weakBtn.dataset.docweak;
-    const wasWeak = weakSet.has(id) || !!reviewState[id];
-    if(wasWeak){ weakSet.delete(id); delete reviewState[id]; saveWeak(); saveReview(); }
+    const wasWeak = inReview(id);
+    if(wasWeak){ weakSet.delete(id); delete reviewState[id];
+      if(/^l\d[A-C]$/.test(id)){ const pre=id+"-"; [...weakSet].forEach(k=>{if(k.startsWith(pre))weakSet.delete(k)}); Object.keys(reviewState).forEach(k=>{if(k.startsWith(pre))delete reviewState[k]}); }
+      saveWeak(); saveReview(); }
     else { weakSet.add(id); reviewAdd(id); saveWeak(); }
     const nowWeak = !wasWeak;
     weakBtn.setAttribute("aria-pressed", String(nowWeak));
@@ -3130,13 +3232,34 @@ if(quizRestorable){
   document.querySelectorAll("[data-module]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.module===moduleMode)));
   document.querySelectorAll("#typeTabs button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.mode===mode)));
   unitOptions();
-  startRound({type:q.type, unit, restoreIdx:Math.max(0, q.idx||0), clozeFills:q.clozeFills, clozeCur:q.clozeCur});
-  if(Array.isArray(q.itemStates)) q.itemStates.forEach((st,i)=>{ const it=round.items[i]; if(!it||!st) return;
-    if(st.c!=null){ it._chosenIdx=st.c; it._ok=st.o; }
-    if(st.m!=null) it._mastered=st.m;
-    if(st.t) it._text=st.t; });
-  if(typeof q.right==="number") round.right=q.right;
-  if(typeof q.answeredCount==="number") round.answeredCount=q.answeredCount;
+  const cleanFills={};
+  if(q.type==="cloze" && q.clozeFills && typeof q.clozeFills==="object"){
+    const bank=Object.values(unit.options), usedW=new Set();
+    Object.entries(q.clozeFills).forEach(([b,w])=>{ const bi=Number(b);
+      if(bi>=1&&bi<=10&&bank.includes(w)&&!usedW.has(w)){ cleanFills[bi]=w; usedW.add(w); } });
+  }
+  startRound({type:q.type, unit, restoreIdx:Math.max(0, q.idx||0), clozeFills:q.type==="cloze"?cleanFills:q.clozeFills, clozeCur:q.clozeCur});
+  if(q.type==="cloze" && q.clozeSubmitted && Object.keys(cleanFills).length===10){
+    round.clozeSubmitted=true; round.answered=true;
+    round.clozeRight=clozeBlanks().filter(b=>cleanFills[b]===unit.answers[String(b)]).length;
+    round.right=round.clozeRight; round.answeredCount=10;
+    clozeBlanks().forEach(b=>{ round.results[b]={correct:unit.answers[String(b)], ok:cleanFills[b]===unit.answers[String(b)]}; });
+    if(round.clozeRight<10) round.wrong=[{kind:"clozeAll",key:unit.n,label:`选词填空第 ${unit.n} 套错 ${10-round.clozeRight} 空`}];
+  }
+  if(Array.isArray(q.itemStates)){
+    q.itemStates.forEach((st,i)=>{ if(!st || !st.r) return;
+      const src=round.items.find(x=>x.key===round.items[Math.min(i,round.items.length-1)]?.key) || round.items[round.items.length-1];
+      if(src && (q.type==="reading"||q.type==="translation"))
+        round.items.splice(Math.min(i,round.items.length),0,Object.assign({},src,{retry:true,retryCount:st.rc||1,_chosenIdx:null,_ok:null,_mastered:null,_text:"",options:src.options?shuffledOptions(src.options.slice()):src.options}));
+    });
+    q.itemStates.forEach((st,i)=>{ const it=round.items[i]; if(!it||!st) return;
+      if(st.x!=null && it.options){ const xi=it.options.indexOf(st.x); if(xi>=0){ it._chosenIdx=xi; it._ok=st.o; } }
+      else if(st.c!=null){ it._chosenIdx=st.c; it._ok=st.o; }
+      if(st.m!=null) it._mastered=st.m;
+      if(typeof st.t==="string") it._text=st.t; });
+  }
+  if(typeof q.right==="number" && q.type!=="cloze") round.right=Math.max(0,Math.min(q.right, round.baseTotal||q.right));
+  if(typeof q.answeredCount==="number" && q.type!=="cloze") round.answeredCount=Math.max(0,Math.min(q.answeredCount, round.baseTotal||q.answeredCount));
   if(Array.isArray(q.wrongKeys)) round.wrong=round.items.filter(it=>q.wrongKeys.includes(it.key) && (it._ok===false||it._mastered===false));
   renderQuestion();
   toast("已回到上次刷题进度");
